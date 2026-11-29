@@ -124,7 +124,7 @@ export default {
       let options_list = [
         {
           label: "加入讨论组",
-          img: "/imgs/icon_feedback.png",
+          img: `${import.meta.env.BASE_URL}imgs/icon_feedback.png`,
           id: "discuss",
           executor: () => {
             openURL("https://yuanshen.site/docs/community.html");
@@ -132,7 +132,7 @@ export default {
         },
         {
           label: "反馈/建议",
-          img: "/imgs/icon_fankui.png",
+          img: `${import.meta.env.BASE_URL}imgs/icon_fankui.png`,
           id: "feedback",
           executor: () => {
             openURL("https://yuanshen.site/docs/feedback/#ALL");

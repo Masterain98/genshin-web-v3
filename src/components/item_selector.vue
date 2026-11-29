@@ -39,7 +39,7 @@
             >
               <div class="row items-center">
                 <q-img
-                  :src="`/imgs/itemicon_${item.name}.png`"
+                  :src="`${BASE_URL}imgs/itemicon_${item.name}.png`"
                   style="width: 32rem; height: 32rem; margin-left: 12rem"
                 />
                 <span class="item_name">{{ item.name }}</span>
@@ -185,10 +185,13 @@ import { clearLayers } from "src/api/map_obj";
 import { areaSelectorDom } from "src/api/area";
 import { opNonOfficialMsgShow } from "src/api/operation";
 
+const BASE_URL = import.meta.env.BASE_URL;
+
 export default {
   name: "ItemSelector",
   setup() {
     return {
+      BASE_URL,
       selected_item_list: mapSelectedItems,
       areaSelectorDom,
     };

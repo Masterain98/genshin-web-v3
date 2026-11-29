@@ -29,6 +29,8 @@ for (const envPath of envPaths) {
   }
 }
 
+const isToyBuild = process.env.TOY_BUILD === "true";
+
 module.exports = configure(function (/* ctx */) {
   return {
     eslint: {
@@ -72,14 +74,15 @@ module.exports = configure(function (/* ctx */) {
         node: "node16",
       },
 
-      vueRouterMode: "history", // available values: 'hash', 'history'
+      vueRouterMode: isToyBuild ? "hash" : "history", // available values: 'hash', 'history'
       // vueRouterBase,
       // vueDevtools,
       // vueOptionsAPI: false,
 
       // rebuildCache: true, // rebuilds Vite/linter/etc cache on startup
 
-      // publicPath: '/',
+      publicPath: "/",
+      distDir: isToyBuild ? "dist/spa-toy" : "dist/spa",
       // analyze: true,
       env,
       // rawDefine: {}
@@ -88,7 +91,13 @@ module.exports = configure(function (/* ctx */) {
       // polyfillModulePreload: true,
       // distDir
 
-      // extendViteConf (viteConf) {},
+      extendViteConf (viteConf) {
+        // Quasar normalizes publicPath to "/..."; set Vite base directly for Toy.
+        if (isToyBuild === true) {
+          viteConf.base = "./";
+          viteConf.build.assetsDir = "";
+        }
+      },
       // viteVuePluginOptions: {},
 
       vitePlugins: [

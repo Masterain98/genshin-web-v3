@@ -32,7 +32,7 @@
               :class="`area_${get_css_code(area_selected_top.code)}`"
             ></div>
             <q-img
-              :src="`/imgs/icons/${get_css_code(
+              :src="`${BASE_URL}imgs/icons/${get_css_code(
                 area_selected_top.code,
               )}_off.png`"
               spinner-color="white"
@@ -76,7 +76,7 @@
               <div :class="`active area_${get_css_code(item.code)}`"></div>
               <q-img
                 class="area_icon"
-                :src="`/imgs/icons/${get_css_code(item.code)}_off.png`"
+                :src="`${BASE_URL}imgs/icons/${get_css_code(item.code)}_off.png`"
                 no-spinner
               >
               </q-img>
@@ -127,7 +127,7 @@
                 <div :class="`bg area_${get_css_code(item.code)}`"></div>
                 <q-img
                   class="icon"
-                  :src="`/imgs/icons/${get_css_code(item.code)}_off.png`"
+                  :src="`${BASE_URL}imgs/icons/${get_css_code(item.code)}_off.png`"
                   no-spinner
                 >
                 </q-img>
@@ -189,12 +189,15 @@ import {
 } from "src/api/area";
 import { opNonOfficialMsgShow } from "src/api/operation";
 
+const BASE_URL = import.meta.env.BASE_URL;
+
 export default {
   name: "AreaSelector",
   setup() {
     easterEggKeyBind();
 
     return {
+      BASE_URL,
       easterEggMode,
       easterEggMotionClass,
       easterEggMotionDom,
