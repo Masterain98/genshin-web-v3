@@ -1,12 +1,22 @@
 import { api } from "../boot/axios";
 import { get_Cookies } from "../api/common";
+import { get_user_token } from "./user_request";
+
+const IS_TOY_BUILD = process.env.TOY_BUILD === "true";
+
+function read_token() {
+  return IS_TOY_BUILD
+    ? get_user_token()
+    : get_Cookies("_yuanshen_map_usertoken");
+}
+
 function default_request(url, data, method = "post") {
   return api({
     method: method,
     url: url,
     data: JSON.stringify(data),
     transformRequest: (data) => {
-      if (get_Cookies("_yuanshen_map_usertoken") == null) {
+      if (read_token() == null && IS_TOY_BUILD === false) {
         alert("用户凭证已过期，请刷新页面");
         window.location.reload();
       }
@@ -14,7 +24,7 @@ function default_request(url, data, method = "post") {
     },
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${get_Cookies("_yuanshen_map_usertoken")}`,
+      Authorization: `Bearer ${read_token() || ""}`,
     },
   });
 }

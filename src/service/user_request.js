@@ -3,6 +3,8 @@ import { create_notify, get_Storage } from "../api/common";
 import { client_list } from "../api/client";
 import { Cookies } from "quasar";
 
+const IS_TOY_BUILD = process.env.TOY_BUILD === "true";
+
 function set_user_data(data = {}) {
   const access_token = data?.access_token || "";
   const expires_in = Number(data?.expires_in) || 0;
@@ -10,10 +12,19 @@ function set_user_data(data = {}) {
   Cookies.set("_yuanshen_map_usertoken", access_token, {
     expires: `${expires_in}s`,
   });
+  // Toy 运行在第三方 iframe 中，浏览器会限制 cookie，token 同时落到 localStorage
+  if (IS_TOY_BUILD) {
+    localStorage.setItem("_yuanshen_map_usertoken", access_token);
+  }
   localStorage.setItem(
     "_yuanshen_map_expire",
     Date.now() + expires_in * 1e3 - 360e3,
   );
+}
+
+function get_user_token() {
+  if (IS_TOY_BUILD) return localStorage.getItem("_yuanshen_map_usertoken");
+  return Cookies.get("_yuanshen_map_usertoken");
 }
 
 //游客权限认证
@@ -43,6 +54,8 @@ function quest_request() {
 }
 
 function is_visitor_expired() {
+  // Toy 下凭证存在 localStorage，token 丢失时视为失效，触发重新获取
+  if (IS_TOY_BUILD && get_user_token() == null) return true;
   const expire_time = Number(localStorage.getItem("_yuanshen_map_expire"));
   return Date.now() > expire_time;
 }
@@ -141,6 +154,7 @@ function delete_gitee_gist(data) {
 }
 export {
   set_user_data,
+  get_user_token,
   quest_request,
   is_visitor_expired,
   get_gitee_token,

@@ -29,7 +29,9 @@ for (const envPath of envPaths) {
   }
 }
 
+// 命令行开关优先，并回写 env 让前端可以读取 TOY_BUILD
 const isToyBuild = process.env.TOY_BUILD === "true";
+env.TOY_BUILD = isToyBuild ? "true" : "false";
 
 module.exports = configure(function (/* ctx */) {
   return {
