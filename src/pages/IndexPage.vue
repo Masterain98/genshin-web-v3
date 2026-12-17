@@ -453,6 +453,7 @@ export default {
     //在 $router.push("/") 清掉 query 之前把参数交给定位控制器
     this.urlTarget = createUrlTargetController({
       getPopupDom: () => this.$refs.window,
+      getItemIcon: (item) => this.get_itemicon(item),
       onPopupOpen: (e, layergroup) => {
         this.handle_layer = e;
         this.popup_window_show = true;

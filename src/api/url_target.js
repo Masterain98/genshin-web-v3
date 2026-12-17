@@ -45,6 +45,7 @@ export function parse_url_target(query) {
  * @param {Function} hooks.getPopupDom    返回弹窗容器 DOM，用于 bindPopup
  * @param {Function} hooks.onPopupOpen    弹窗打开时回调，签名 (e, layergroup)
  * @param {Function} hooks.setLoading     设置页面 loading 状态，签名 (boolean)
+ * @param {Function} hooks.getItemIcon    按 item 信息取图标 URL，签名 (item) => string
  */
 export function createUrlTargetController(hooks = {}) {
   let pendingQuery = null;
@@ -86,8 +87,11 @@ export function createUrlTargetController(hooks = {}) {
   function loadMarkerAndFocus(marker, focusId) {
     const itemInfo = (marker.itemList || [])[0] || {};
     const itemId = itemInfo.itemId;
-    const iconId = itemInfo.iconId ?? -1;
-    const iconUrl = `https://assets.yuanshen.site/icons/${iconId}.png`;
+    // iconId 是图标记录 id，不是图片编号，必须和正常点选链路一样经
+    // icon_list 映射成真实 url，否则会取到别的物品图标。
+    const iconUrl =
+      hooks.getItemIcon?.(itemInfo) ??
+      "https://assets.yuanshen.site/icons/-1.png";
 
     query_itemlayer_infolist({
       typeIdList: [],
