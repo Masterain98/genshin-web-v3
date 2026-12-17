@@ -93,7 +93,7 @@ module.exports = configure(function (/* ctx */) {
       // polyfillModulePreload: true,
       // distDir
 
-      extendViteConf (viteConf) {
+      extendViteConf(viteConf) {
         // Quasar normalizes publicPath to "/..."; set Vite base directly for Toy.
         if (isToyBuild === true) {
           viteConf.base = "./";

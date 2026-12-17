@@ -27,8 +27,7 @@ const MAP_RETRY_INTERVAL = 100;
 export function parse_url_target(query) {
   if (!query) return null;
 
-  const hasId =
-    query.id !== undefined && query.id !== null && query.id !== "";
+  const hasId = query.id !== undefined && query.id !== null && query.id !== "";
   const hasXY =
     query.x !== undefined &&
     query.y !== undefined &&
@@ -62,9 +61,7 @@ export function createUrlTargetController(hooks = {}) {
     const lng = Number(y);
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
     const zoom =
-      z !== undefined && z !== "" && Number.isFinite(Number(z))
-        ? Number(z)
-        : 0;
+      z !== undefined && z !== "" && Number.isFinite(Number(z)) ? Number(z) : 0;
     map.value?.flyTo([lat, lng], zoom);
   }
 
@@ -111,9 +108,7 @@ export function createUrlTargetController(hooks = {}) {
               }
             },
           });
-          const arr = JSON.parse(
-            localStorage.getItem("marked_layers") || "[]",
-          );
+          const arr = JSON.parse(localStorage.getItem("marked_layers") || "[]");
           if (arr.includes(layer.options.data.id)) {
             layer_mark(layer);
           }
