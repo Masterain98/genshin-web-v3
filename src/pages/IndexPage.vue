@@ -94,6 +94,7 @@ import { map_plugin_config } from "../api/config";
 import { opIsOfficial } from "../api/operation";
 import { defineAsyncComponent } from "vue";
 import { is_visitor_expired, quest_request } from "src/service/user_request";
+import { createUrlTargetController } from "src/api/url_target";
 
 export default {
   name: "IndexPage",
@@ -449,6 +450,19 @@ export default {
     },
   },
   mounted() {
+    //在 $router.push("/") 清掉 query 之前把参数交给定位控制器
+    this.urlTarget = createUrlTargetController({
+      getPopupDom: () => this.$refs.window,
+      onPopupOpen: (e, layergroup) => {
+        this.handle_layer = e;
+        this.popup_window_show = true;
+        this.handle_layergroup = layergroup;
+      },
+      setLoading: (value) => {
+        this.loading = value;
+      },
+    });
+    this.urlTarget.apply(this.$route.query);
     mapLoadConfig().then(() => {
       //生成地图和点位组map对象
       createMap();
@@ -536,6 +550,8 @@ export default {
           this.underground_opacity_switch();
         }
       }
+      //底图就绪后处理 URL 定位参数（内部保证只执行一次）
+      this.urlTarget?.apply();
     },
     "mainStore.changeitem": function (val) {
       this.switch_layergroup(val);
