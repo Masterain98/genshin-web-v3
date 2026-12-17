@@ -356,7 +356,7 @@ export default {
   },
   mounted() {
     this.item_loading = true;
-    this.$axios
+    this.typeListReady = this.$axios
       .all([
         //查询所有物品图标
         query_iconlist({
@@ -406,7 +406,13 @@ export default {
   },
   watch: {
     "mainStore.selected_child_area": function (val, oldval) {
-      this.get_itemlist(val.id);
+      // 首次启动时地区可能早于分类列表就绪，get_itemlist 依赖 type_list
+      // 初始化 item_list，故等分类列表加载完成后再按地区查询物品
+      if (this.typeListReady) {
+        this.typeListReady.then(() => this.get_itemlist(val.id));
+      } else {
+        this.get_itemlist(val.id);
+      }
     },
   },
 };

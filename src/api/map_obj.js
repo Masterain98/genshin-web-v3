@@ -16,6 +16,11 @@ export const mapBounds = ref([
 
 export const createMap = (areaCode = "提瓦特-base0") => {
   let mapConfig = create_map_tiles(areaCode);
+  // 配置尚未加载完成时 create_map_tiles 返回 undefined，此时不能继续解引用，
+  // 否则会抛 "Cannot read properties of undefined (reading 'tiles')" 中断初始化。
+  if (!mapConfig) {
+    return { redrawMap: false };
+  }
   let tiles = mapConfig.tiles;
   let tilesConfig = mapConfig.tiles_config || {};
   let mapSettings = mapConfig.map_settings || {};

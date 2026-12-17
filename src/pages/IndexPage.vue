@@ -527,31 +527,36 @@ export default {
       sessionStorage.setItem("area", val);
     },
     "mainStore.selected_child_area": function (val, oldval) {
-      const plugin_config = (map_plugin_config.value || {})[val?.code];
-      const plugin_extra = plugin_config?.extra || [];
-      const plugin_extra_ug = plugin_extra.includes("underground");
-      this.underground_show = !!plugin_extra_ug;
+      // 首次启动时 query_area 可能早于配置接口返回，此时 map_tiles_config
+      // 仍为空，直接 createMap 会抛错。等配置就绪后再建图，并取最新地区。
+      mapLoadConfig().then(() => {
+        const area = this.mainStore.selected_child_area || val;
+        const plugin_config = (map_plugin_config.value || {})[area?.code];
+        const plugin_extra = plugin_config?.extra || [];
+        const plugin_extra_ug = plugin_extra.includes("underground");
+        this.underground_show = !!plugin_extra_ug;
 
-      const { redrawMap } = createMap(val.code);
-      if (redrawMap) {
-        this.BXGroup.addTo(map.value);
-        //获取地图背景所属的对象
-        map.value?.eachLayer((layer) => {
-          this.map_tiles = layer;
-        });
-      }
-
-      if (this.underground_show) {
-        map.value?.eachLayer((layer) => {
-          this.map_tiles = layer;
-        });
-      } else {
-        if (this.underground_opacity) {
-          this.underground_opacity_switch();
+        const { redrawMap } = createMap(area?.code);
+        if (redrawMap && this.BXGroup) {
+          this.BXGroup.addTo(map.value);
+          //获取地图背景所属的对象
+          map.value?.eachLayer((layer) => {
+            this.map_tiles = layer;
+          });
         }
-      }
-      //底图就绪后处理 URL 定位参数（内部保证只执行一次）
-      this.urlTarget?.apply();
+
+        if (this.underground_show) {
+          map.value?.eachLayer((layer) => {
+            this.map_tiles = layer;
+          });
+        } else {
+          if (this.underground_opacity) {
+            this.underground_opacity_switch();
+          }
+        }
+        //底图就绪后处理 URL 定位参数（内部保证只执行一次）
+        this.urlTarget?.apply();
+      });
     },
     "mainStore.changeitem": function (val) {
       this.switch_layergroup(val);
