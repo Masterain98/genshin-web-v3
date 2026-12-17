@@ -132,9 +132,10 @@ export function createUrlTargetController(hooks = {}) {
           }
         });
         if (target) {
-          const pos = target.options.data.position.split(",").map(Number);
-          map.value?.flyTo(pos, 0);
-          setTimeout(() => target.openPopup(), 300);
+          // 聚合状态下 marker 未真正挂到地图上，openPopup 不会触发 popupopen，
+          // 详情面板也就一直隐藏。zoomToShowLayer 会放大到该点位（必要时展开
+          // 聚合簇）后再回调，确保 openPopup 生效。
+          layergroup.zoomToShowLayer(target, () => target.openPopup());
         }
       })
       .catch(() => setLoading(false));
