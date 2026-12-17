@@ -201,11 +201,40 @@ export function createUrlTargetController(hooks = {}) {
   }
 
   /**
+   * 合并路由 query 与 URL hash 中的参数。
+   * Toy 构建用 hash 路由，正确格式是 #/?id=10；但 dev/网页版用 history 路由，
+   * 此时 `?id=10` 必须放在 `#` 之前。为了让同一个链接在两种模式下都能用，
+   * 当路由 query 为空时，从 location.hash 的 `?` 之后兜底解析（hash 已进入的值优先）。
+   */
+  function resolveQuery(query) {
+    const resolved = query && typeof query === "object" ? { ...query } : {};
+    try {
+      const hash = window.location.hash || "";
+      const qIndex = hash.indexOf("?");
+      if (qIndex >= 0) {
+        const params = new URLSearchParams(hash.slice(qIndex + 1));
+        for (const [key, value] of params) {
+          if (
+            resolved[key] === undefined ||
+            resolved[key] === null ||
+            resolved[key] === ""
+          ) {
+            resolved[key] = value;
+          }
+        }
+      }
+    } catch (e) {
+      // location 不可用时保持路由解析结果
+    }
+    return resolved;
+  }
+
+  /**
    * 应用定位。首次调用传入 query；底图就绪前的重试无需重复传参。
    * 内部保证只真正执行一次。
    */
   function apply(query) {
-    if (query !== undefined) pendingQuery = query;
+    if (query !== undefined) pendingQuery = resolveQuery(query);
     if (applied || !pendingQuery) return;
 
     // 底图尚未就绪，稍后重试
