@@ -2,8 +2,15 @@
 import { Cookies, Notify } from 'quasar'
 import { get_gitee_token, refresh_gitee_token } from '../service/user_request'
 
+type NotifyPosition = 'top' | 'bottom' | 'center' | 'left' | 'right'
+  | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
+
 // 提示框
-function create_notify(msg, type = 'positive', position = 'top') {
+function create_notify(
+  msg: string,
+  type = 'positive',
+  position: NotifyPosition = 'top',
+) {
   Notify.create({
     type,
     message: msg,
