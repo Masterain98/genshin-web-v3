@@ -1,3 +1,4 @@
+import type { Method } from 'axios'
 import { get_Cookies } from '../api/common'
 import { api } from '../boot/axios'
 import { get_user_token } from './user_request'
@@ -10,7 +11,7 @@ function read_token() {
     : get_Cookies('_yuanshen_map_usertoken')
 }
 
-function default_request(url, data, method = 'post') {
+function default_request(url: string, data: unknown, method: Method = 'post') {
   return api({
     method,
     url,

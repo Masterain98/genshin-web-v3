@@ -5,9 +5,14 @@ import { create_notify, get_Storage } from '../api/common'
 
 const IS_TOY_BUILD = process.env.TOY_BUILD === 'true'
 
-function set_user_data(data = {}) {
-  const access_token = data?.access_token || ''
-  const expires_in = Number(data?.expires_in) || 0
+interface UserData {
+  access_token?: string
+  expires_in?: number | string
+}
+
+function set_user_data(data: UserData = {}) {
+  const access_token = data.access_token || ''
+  const expires_in = Number(data.expires_in) || 0
 
   Cookies.set('_yuanshen_map_usertoken', access_token, {
     expires: `${expires_in}s`,
@@ -18,7 +23,7 @@ function set_user_data(data = {}) {
   }
   localStorage.setItem(
     '_yuanshen_map_expire',
-    Date.now() + expires_in * 1e3 - 360e3,
+    String(Date.now() + expires_in * 1e3 - 360e3),
   )
 }
 
