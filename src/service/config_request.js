@@ -1,13 +1,13 @@
-import axios from "axios";
+import axios from 'axios'
 
 function fetch_config() {
   const url = !import.meta.env.DEV
     ? `https://assets.yuanshen.site/webapp.json?r=${Math.random()}`
-    : `https://assets.yuanshen.site/webapp-preview.json?r=${Math.random()}`;
+    : `https://assets.yuanshen.site/webapp-preview.json?r=${Math.random()}`
   return axios
     .get(url)
-    .then((res) => res.data || {})
-    .catch(() => ({}));
+    .then(res => res.data || {})
+    .catch(() => ({}))
 }
 
-export { fetch_config };
+export { fetch_config }

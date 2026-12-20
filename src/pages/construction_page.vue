@@ -1,16 +1,38 @@
 <!-- 地图施工页 -->
+<script>
+import { openURL } from 'quasar'
+import 'leaflet/dist/leaflet.css'
+
+export default {
+  name: 'ConstructionPage',
+  mounted() {},
+  methods: {
+    openURL,
+    to_index() {
+      this.$router.push('/index')
+    },
+  },
+}
+</script>
+
 <template>
   <div class="bg">
     <div class="infos">
-      <span class="icon"></span>
-      <div class="title1">网页版地图正在施工中</div>
+      <span class="icon" />
+      <div class="title1">
+        网页版地图正在施工中
+      </div>
       <div class="row justify-center" style="margin-top: 15px">
         <div class="btn">
-          <div class="btn-text" @click="to_index">试用测试版</div>
+          <div class="btn-text" @click="to_index">
+            试用测试版
+          </div>
         </div>
       </div>
       <div class="row justify-center" style="margin-top: 15px">
-        <div class="title3">或者，不妨来试试全新的</div>
+        <div class="title3">
+          或者，不妨来试试全新的
+        </div>
         <span class="title3_hint">3.1地图客户端版本</span>
       </div>
       <div class="row justify-center" style="margin-top: 15px">
@@ -38,53 +60,34 @@
       <div class="leaflet-bottom leaflet-left">
         <div class="leaflet-control-attribution leaflet-control">
           <footer role="contentinfo" class="footer">
-            <a href="/docs/disclaimer" target="_blank" title="空荧酒馆免责声明"
-              >免责声明</a
-            >
+            <a href="/docs/disclaimer" target="_blank" title="空荧酒馆免责声明">免责声明</a>
             <a href="/join" target="_blank" title="加入我们">招募</a>
             <a
               href="/docs/blog/changelog-web"
               target="_blank"
               rel="noopener noreferrer"
               title="空荧酒馆原神地图更新日志"
-              >更新日志</a
-            >
+            >更新日志</a>
             <a
               href="https://github.com/kongying-tavern"
               target="_blank"
               rel="noopener noreferrer"
               title="GitHub"
-              >GitHub</a
-            >
+            >GitHub</a>
             <a
               href="http://beian.miit.gov.cn"
               target="_blank"
               rel="noopener noreferrer"
               title="工业和信息化部域名信息备案管理系统"
-              >蜀ICP备2020028219号-1</a
-            >
+            >蜀ICP备2020028219号-1</a>
           </footer>
         </div>
       </div>
-      <div class="leaflet-bottom leaflet-right"></div>
+      <div class="leaflet-bottom leaflet-right" />
     </div>
   </div>
 </template>
 
-<script>
-import "leaflet/dist/leaflet.css";
-import { openURL } from "quasar";
-export default {
-  name: "ConstructionPage",
-  methods: {
-    openURL,
-    to_index() {
-      this.$router.push("/index");
-    },
-  },
-  mounted() {},
-};
-</script>
 <style lang="scss" scoped>
 .leaflet-control-container .leaflet-control {
   background-color: rgba(255, 255, 255, 0.7);

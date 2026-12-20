@@ -1,10 +1,11 @@
 {
   "name": "yuanshenmap-v3",
   "version": "0.0.1",
+  "private": true,
+  "packageManager": "pnpm@8.10.0+sha512.9c2cb83f2b6cf6a25d8c58300bf99197c7ef3be84cf3e766f29054b40b83b42f8aaba6fcc314a9ecf27c00f7ce80a757bb4c608800e7adbe2d29dc5c7056f5be",
   "description": "A Quasar Project",
   "productName": "Quasar App",
   "author": "blacklotus <595272421@qq.com>",
-  "private": true,
   "scripts": {
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -40,6 +41,5 @@
     "eslint": "^9.39.5",
     "typescript": "^5.9.3",
     "vue-tsc": "3.4.3"
-  },
-  "packageManager": "pnpm@8.10.0+sha512.9c2cb83f2b6cf6a25d8c58300bf99197c7ef3be84cf3e766f29054b40b83b42f8aaba6fcc314a9ecf27c00f7ce80a757bb4c608800e7adbe2d29dc5c7056f5be"
+  }
 }

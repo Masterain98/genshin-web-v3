@@ -1,30 +1,30 @@
-import { ref, computed } from "vue";
-import { Dialog } from "quasar";
+import { Dialog } from 'quasar'
+import { computed, ref } from 'vue'
 
 export const opIsOfficial = computed(() => {
-  let ua = (window?.navigator?.userAgent || "").trim();
+  const ua = (window?.navigator?.userAgent || '').trim()
   if (!ua) {
-    return false;
+    return false
   }
 
-  if (/FusionWeb/giu.test(ua)) {
-    return false;
+  if (/FusionWeb/iu.test(ua)) {
+    return false
   }
 
-  return true;
-});
+  return true
+})
 
-export const opNonOfficialMsgVisible = ref(false);
+export const opNonOfficialMsgVisible = ref(false)
 
-export const opNonOfficialMsgShow = () => {
+export function opNonOfficialMsgShow() {
   if (opNonOfficialMsgVisible.value) {
-    return;
+    return
   }
 
   if (!opIsOfficial.value) {
-    opNonOfficialMsgVisible.value = true;
+    opNonOfficialMsgVisible.value = true
     Dialog.create({
-      title: "【空荧酒馆】通知",
+      title: '【空荧酒馆】通知',
       html: true,
       ok: false,
       cancel: false,
@@ -41,6 +41,6 @@ export const opNonOfficialMsgShow = () => {
           </div>
         `,
       persistent: true,
-    });
+    })
   }
-};
+}

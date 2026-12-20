@@ -1,6 +1,6 @@
-import { defineStore } from "pinia";
+import { defineStore } from 'pinia'
 
-export const useCounterStore = defineStore("main", {
+export const useCounterStore = defineStore('main', {
   state: () => ({
     area_list: [],
     selected_area: null,
@@ -11,4 +11,4 @@ export const useCounterStore = defineStore("main", {
     change_mark: false,
     layer_count: new Map(),
   }),
-});
+})
