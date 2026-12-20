@@ -6,10 +6,14 @@
 // Configuration for your app
 // https://v2.quasar.dev/quasar-cli-vite/quasar-config-js
 
-const fs = require('node:fs')
-const path = require('node:path')
-const dotenv = require('dotenv')
-const { configure } = require('quasar/wrappers')
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import VueI18nPlugin from '@intlify/unplugin-vue-i18n/vite'
+import dotenv from 'dotenv'
+import { defineConfig } from '#q-app/wrappers'
+
+const __dirname = fileURLToPath(new URL('.', import.meta.url))
 
 let env = {}
 const envName = process.env.NODE_ENV || 'development'
@@ -31,7 +35,7 @@ for (const envPath of envPaths) {
 const isToyBuild = process.env.TOY_BUILD === 'true'
 env.TOY_BUILD = isToyBuild ? 'true' : 'false'
 
-module.exports = configure((/* ctx */) => {
+export default defineConfig((/* ctx */) => {
   return {
     // ESLint is run via the standalone `pnpm lint` script (antfu flat config).
     // Quasar's built-in integration uses eslintrc and must stay disabled.
@@ -103,11 +107,8 @@ module.exports = configure((/* ctx */) => {
 
       vitePlugins: [
         [
-          '@intlify/vite-plugin-vue-i18n',
+          VueI18nPlugin,
           {
-            // if you want to use Vue I18n Legacy API, you need to set `compositionOnly: false`
-            // compositionOnly: false,
-
             // you need to set i18n resource including paths !
             include: path.resolve(__dirname, './src/i18n/**'),
           },
