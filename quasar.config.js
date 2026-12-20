@@ -1,5 +1,3 @@
-/* eslint-env node */
-
 /*
  * This file runs in a Node context (it's NOT transpiled by Babel), so use only
  * the ES6 features that are supported by your Node version. https://node.green/
@@ -35,14 +33,9 @@ env.TOY_BUILD = isToyBuild ? "true" : "false";
 
 module.exports = configure(function (/* ctx */) {
   return {
-    eslint: {
-      // fix: true,
-      // include = [],
-      // exclude = [],
-      // rawOptions = {},
-      warnings: true,
-      errors: true,
-    },
+    // ESLint is run via the standalone `pnpm lint` script (antfu flat config).
+    // Quasar's built-in integration uses eslintrc and must stay disabled.
+    eslint: false,
 
     // https://v2.quasar.dev/quasar-cli/prefetch-feature
     // preFetch: true,
