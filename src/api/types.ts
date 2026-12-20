@@ -1,0 +1,32 @@
+/** 地区条目（来自 /area/get/list 及其派生计算） */
+export interface AreaItem {
+  id: number
+  code: string
+  name: string
+  parentId: number
+  sortIndex: number
+  hiddenFlag: number
+  blockArea?: boolean
+  [key: string]: unknown
+}
+
+/** 地图页面配置（webapp.json 的 webMap 段） */
+export interface WebMapConfig {
+  blockArea?: string[]
+  [key: string]: unknown
+}
+
+/** 地图瓦片配置（webapp.json 的 tiles 段） */
+export interface TilesConfig {
+  code?: string
+  center?: [number, number]
+  size?: [number, number]
+  tilesOffset?: [number, number]
+  extension?: string
+  extend?: string
+  settings?: Record<string, unknown>
+  [key: string]: unknown
+}
+
+/** 当前地图选项（来自 tilesConfig） */
+export interface MapOptions extends TilesConfig {}

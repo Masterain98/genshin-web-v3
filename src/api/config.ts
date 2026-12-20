@@ -1,14 +1,15 @@
+import type { TilesConfig, WebMapConfig } from './types'
 import { fetch_config } from 'src/service/config_request'
 import { ref } from 'vue'
 
 /** 地图页面配置 */
-export const map_web_config = ref({})
+export const map_web_config = ref<WebMapConfig>({})
 
 /** 地图瓦片配置 */
-export const map_tiles_config = ref({})
+export const map_tiles_config = ref<Record<string, TilesConfig>>({})
 
 /** 地图插件配置 */
-export const map_plugin_config = ref({})
+export const map_plugin_config = ref<Record<string, unknown>>({})
 
 let configPromise = null
 

@@ -1,3 +1,4 @@
+import type { MapOptions } from './types'
 import { ref } from 'vue'
 import { create_map, create_map_tiles } from './map'
 
@@ -7,7 +8,7 @@ export const mapDom = ref(null)
 
 export const mapTiles = ref(null)
 
-export const mapOptions = ref({})
+export const mapOptions = ref<MapOptions>({})
 
 export const mapBounds = ref([
   [0, 0],

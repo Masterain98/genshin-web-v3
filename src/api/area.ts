@@ -1,3 +1,4 @@
+import type { AreaItem } from './types'
 import _ from 'lodash'
 import { map_web_config } from 'src/api/config'
 import { computed, ref } from 'vue'
@@ -5,11 +6,11 @@ import { easterEggMode } from './easter-egg'
 
 export const areaSelectorDom = ref(null)
 
-export const area_selected_top = ref({})
+export const area_selected_top = ref<Partial<AreaItem>>({})
 
-export const area_selected_child = ref({})
+export const area_selected_child = ref<Partial<AreaItem>>({})
 
-export const area_list = ref([])
+export const area_list = ref<AreaItem[]>([])
 
 export const area_map_code = computed(() => _.keyBy(area_list.value, 'code'))
 

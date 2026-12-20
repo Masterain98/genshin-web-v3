@@ -73,7 +73,7 @@ export function easterEggMotionHanlder() {
 }
 
 export function easterEggKeyBind() {
-  onKeyUp((e) => {
+  onKeyUp(true, (e) => {
     easterEggMotionDom.value.removeEventListener(
       'animationend',
       easterEggMotionHanlder,
