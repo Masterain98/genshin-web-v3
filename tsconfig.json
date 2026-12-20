@@ -1,20 +1,18 @@
 {
   "extends": "./.quasar/tsconfig.json",
   "compilerOptions": {
+    "types": ["vite/client", "web-bluetooth"],
     "strict": false,
-    "skipLibCheck": true
+    "skipLibCheck": false
   },
   "include": [
     "src/**/*.ts",
     "src/**/*.d.ts",
     "src/**/*.js",
-    "src/**/*.vue",
-    "quasar.config.js",
-    "eslint.config.mjs"
+    "src/**/*.vue"
   ],
   "exclude": [
     "dist",
-    ".quasar",
     "node_modules",
     "src/api/leaflet_markercluster"
   ]
