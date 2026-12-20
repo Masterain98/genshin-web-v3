@@ -8,6 +8,8 @@
  * 与页面解耦：页面通过 hooks 注入自身依赖（弹窗 DOM、弹窗打开回调、loading 状态）。
  */
 
+import type { ClusterMarker } from 'src/types/leaflet-plugins'
+import * as L from 'leaflet'
 import { layer_mark, layergroup_register } from 'src/api/layer'
 import { map, mapLayerMap } from 'src/api/map_obj'
 import {
@@ -56,7 +58,14 @@ export function parse_url_target(query) {
  * @param {Function} hooks.setLoading     设置页面 loading 状态，签名 (boolean)
  * @param {Function} hooks.getItemIcon    按 item 信息取图标 URL，签名 (item) => string
  */
-export function createUrlTargetController(hooks = {}) {
+export interface UrlTargetHooks {
+  getPopupDom?: () => HTMLElement
+  onPopupOpen?: (e: unknown, layergroup: L.LayerGroup) => void
+  setLoading?: (value: boolean) => void
+  getItemIcon?: (item: Record<string, unknown>) => string
+}
+
+export function createUrlTargetController(hooks: UrlTargetHooks = {}) {
   let pendingQuery = null
   let applied = false
   let retry = 0
@@ -120,10 +129,11 @@ export function createUrlTargetController(hooks = {}) {
         const layergroup = layergroup_register(true, data, iconUrl)
 
         layergroup.eachLayer((layer) => {
-          layer.bindPopup(hooks.getPopupDom?.(), {
+          const marker = layer as unknown as ClusterMarker
+          marker.bindPopup(hooks.getPopupDom?.(), {
             offset: L.point(0, -35),
           })
-          layer.on({
+          marker.on({
             popupopen: (e) => {
               if (typeof hooks.onPopupOpen === 'function') {
                 hooks.onPopupOpen(e, layergroup)
@@ -131,8 +141,8 @@ export function createUrlTargetController(hooks = {}) {
             },
           })
           const arr = JSON.parse(localStorage.getItem('marked_layers') || '[]')
-          if (arr.includes(layer.options.data.id)) {
-            layer_mark(layer)
+          if (arr.includes(marker.options.data.id)) {
+            layer_mark(marker as never)
           }
         })
 
@@ -142,10 +152,11 @@ export function createUrlTargetController(hooks = {}) {
         }
         setLoading(false)
 
-        let target = null
+        let target: ClusterMarker | null = null
         layergroup.eachLayer((layer) => {
-          if (String(layer.options.data.id) === String(focusId)) {
-            target = layer
+          const marker = layer as unknown as ClusterMarker
+          if (String(marker.options.data.id) === String(focusId)) {
+            target = marker
           }
         })
         if (target) {

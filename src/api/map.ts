@@ -41,7 +41,7 @@ function create_map_layer(
     },
     // 如果此项为true，在平移后不可见的切片被放入一个队列中，在新的切片开始可见时他们会被取回（而不是动态地创建一个新的）。这理论上可以降低内存使用率并可以去除在需要新的切片时预留内存。
     reuseTiles: true,
-  })
+  }) as unknown as typeof L.TileLayer
   const tiles = new L.TileLayer.T('', {
     maxZoom: 10,
     minZoom: -6,

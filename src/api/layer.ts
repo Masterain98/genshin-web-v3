@@ -13,8 +13,14 @@ import 'leaflet.featuregroup.subgroup'
  * @param {string} extra 额外字段
  * @returns {object} icon对象
  */
-function create_icon_options(url, type = 'off', extra) {
-  let options = {
+type IconOptions = L.DivIconOptions & Record<string, unknown>
+
+function create_icon_options(
+  url: string,
+  type = 'off',
+  extra?: unknown,
+): IconOptions {
+  let options: IconOptions = {
     html: `
     <svg width="32" height="32" viewBox="0 0 64 64" fill="none"
     xmlns="http://www.w3.org/2000/svg"
@@ -126,7 +132,7 @@ function create_icon_options(url, type = 'off', extra) {
   }
 
   // 处理extra数据
-  let extra_data = {}
+  let extra_data: any = {}
   try {
     if (typeof extra === 'string') {
       extra_data = JSON.parse(extra)
@@ -235,10 +241,17 @@ function create_icon_options(url, type = 'off', extra) {
  * @param {string} iconurl 点位图标链接
  * @returns {object} marker对象
  */
-function layer_register(data, iconurl, type = 'off') {
+interface MarkerData {
+  id: number | string
+  position: string
+  extra?: unknown
+  [key: string]: unknown
+}
+
+function layer_register(data: MarkerData, iconurl: string, type = 'off') {
   const extra = data.extra
   console.log(extra)
-  const marker = L.marker(data.position.split(','), {
+  const marker = L.marker(data.position.split(',') as unknown as L.LatLngExpression, {
     icon: L.divIcon(create_icon_options(iconurl, type, extra)),
     data: {
       ...data,
@@ -254,7 +267,7 @@ function layer_register(data, iconurl, type = 'off') {
  * @param {string} iconurl 点位图标链接
  * @returns {object} layerGroup对象
  */
-function layergroup_register(gather = true, data = [], iconurl) {
+function layergroup_register(gather = true, data: MarkerData[] = [], iconurl: string) {
   const layerGroup = L.markerClusterGroup({
     iconUrl: iconurl,
     maxClusterRadius: gather ? 24 : 0,
@@ -275,7 +288,7 @@ function layergroup_register_prototype() {
  * @param {string} iconurl 点位图标链接
  * @returns {object} subGroup对象
  */
-function subgroup_register(parentGroup, data = [], iconurl) {
+function subgroup_register(parentGroup: L.LayerGroup, data: MarkerData[] = [], iconurl: string) {
   const markers = []
   for (const i of data) {
     markers.push(layer_register(i, iconurl))
@@ -288,28 +301,29 @@ function subgroup_register(parentGroup, data = [], iconurl) {
  * @param {Array} layer  要标记/取消标记的点位
  * @returns {object} 标记/取消标记后的点位
  */
-function layer_mark(layer, marktype) {
+type TypedMarker = L.Marker & {
+  options: L.MarkerOptions & {
+    icon: L.DivIcon & { options: IconOptions }
+  }
+}
+
+function layer_mark(layer: TypedMarker, marktype?: string): TypedMarker {
   const type = marktype == undefined
     ? layer.options.icon.options.type
     : marktype
-  let icon = ''
+  let icon: L.DivIcon
   const extra = layer.options.data.extra
+  const iconUrl = layer.options.icon.options.iconUrl as string
   if (type == 'on') {
-    icon = L.divIcon(
-      create_icon_options(layer.options.icon.options.iconUrl, 'off', extra),
-    )
+    icon = L.divIcon(create_icon_options(iconUrl, 'off', extra))
   }
   else if (type == 'off') {
-    icon = L.divIcon(
-      create_icon_options(layer.options.icon.options.iconUrl, 'on', extra),
-    )
+    icon = L.divIcon(create_icon_options(iconUrl, 'on', extra))
   }
   else {
-    icon = L.divIcon(
-      create_icon_options(layer.options.icon.options.iconUrl, 'none', extra),
-    )
+    icon = L.divIcon(create_icon_options(iconUrl, 'none', extra))
   }
-  layer = layer.setIcon(icon)
+  layer = layer.setIcon(icon) as TypedMarker
   return layer
 }
 /**
@@ -317,11 +331,11 @@ function layer_mark(layer, marktype) {
  * @param {Array} layer  要着色的点位
  * @returns {object} 着色后的点位
  */
-function layer_dye(layer, type) {
+function layer_dye(layer: TypedMarker, type: string): TypedMarker {
   const icon = L.divIcon(
-    create_icon_options(layer.options.icon.options.iconUrl, type),
+    create_icon_options(layer.options.icon.options.iconUrl as string, type),
   )
-  layer = layer.setIcon(icon)
+  layer = layer.setIcon(icon) as TypedMarker
   return layer
 }
 export {
