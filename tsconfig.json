@@ -1,14 +1,17 @@
 {
   "extends": "./.quasar/tsconfig.json",
   "compilerOptions": {
-    "types": ["vite/client", "web-bluetooth"],
+    "types": [
+      "vite/client",
+      "web-bluetooth"
+    ],
+    "allowJs": false,
     "strict": false,
     "skipLibCheck": false
   },
   "include": [
     "src/**/*.ts",
     "src/**/*.d.ts",
-    "src/**/*.js",
     "src/**/*.vue"
   ],
   "exclude": [
