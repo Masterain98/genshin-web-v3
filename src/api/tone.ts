@@ -1,6 +1,7 @@
 import { computed } from 'vue'
 
-const toneConstructor = window.AudioContext || window.webkitAudioContext
+const toneConstructor = window.AudioContext
+  || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
 
 export const toneIsSupported = computed(() => !!toneConstructor)
 
