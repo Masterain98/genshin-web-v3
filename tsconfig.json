@@ -17,6 +17,6 @@
   "exclude": [
     "dist",
     "node_modules",
-    "src/api/leaflet_markercluster"
+    "src/vendor/leaflet_markercluster"
   ]
 }

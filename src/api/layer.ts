@@ -2,9 +2,9 @@ import * as L from 'leaflet'
 // 点位相关
 import _ from 'lodash'
 import 'leaflet/dist/leaflet.css'
-import '../api/leaflet_markercluster/leaflet.markercluster-src.js'
+import '../vendor/leaflet_markercluster/leaflet.markercluster-src.js'
 import 'leaflet.markercluster/dist/MarkerCluster.css'
-import '../api/leaflet_markercluster/MarkerCluster.Default.css'
+import '../vendor/leaflet_markercluster/MarkerCluster.Default.css'
 import 'leaflet.featuregroup.subgroup'
 /**
  * 生成点位背景

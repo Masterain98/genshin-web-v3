@@ -5,7 +5,7 @@ export default antfu(
     ignores: [
       'dist/**',
       '.quasar/**',
-      'src/api/leaflet_markercluster/**',
+      'src/vendor/leaflet_markercluster/**',
       '**/*.md',
     ],
   },
