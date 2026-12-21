@@ -51,4 +51,24 @@ export default antfu(
       'jsdoc/require-returns-description': 'off',
     },
   },
+  {
+    // Naming gate for code we own. External contracts declared in api/service
+    // modules (snake_case API names, data fields, storage keys) stay untouched.
+    files: ['src/composables/**/*.ts', 'src/**/*.vue'],
+    rules: {
+      'ts/naming-convention': [
+        'error',
+        {
+          selector: 'variable',
+          format: ['camelCase', 'PascalCase'],
+          leadingUnderscore: 'allow',
+        },
+        {
+          selector: ['function', 'parameter'],
+          format: ['camelCase'],
+          leadingUnderscore: 'allow',
+        },
+      ],
+    },
+  },
 )
