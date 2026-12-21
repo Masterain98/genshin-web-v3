@@ -224,7 +224,7 @@ const {
 </template>
 
 <style lang="scss" scoped>
-@import "../css/component.scss";
+@use "../css/component.scss" as *;
 .mobile_saves {
   width: 85vw;
   height: 80vh;

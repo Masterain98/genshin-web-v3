@@ -219,10 +219,9 @@ watch(() => mapStore.teleportList, () => {
 </template>
 
 <style lang="scss">
-@import url("https://yuanshen.site/css/background.css");
-@import "../css/map.scss";
-@import "../css/selector.scss";
-@import "../css/areaComponent.scss";
+@use "../css/map.scss" as *;
+@use "../css/selector.scss" as *;
+@use "../css/areaComponent.scss" as *;
 .map_containor {
   position: relative;
 }
