@@ -1,17 +1,13 @@
 <!-- 地图施工页 -->
-<script>
+<script setup lang="ts">
 import { openURL } from 'quasar'
+import { useRouter } from 'vue-router'
 import 'leaflet/dist/leaflet.css'
 
-export default {
-  name: 'ConstructionPage',
-  mounted() {},
-  methods: {
-    openURL,
-    to_index() {
-      this.$router.push('/index')
-    },
-  },
+const router = useRouter()
+
+function to_index() {
+  router.push('/index')
 }
 </script>
 

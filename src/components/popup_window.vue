@@ -1,64 +1,53 @@
 <!-- 点击地图上的点位的弹窗 -->
-<script>
-import { mapStores } from 'pinia'
+<script setup lang="ts">
 import { openURL } from 'quasar'
 import { rythmAranaIsSupported, rythmAranaPlay } from 'src/api/rythm-arana'
 import { ttsIsPlaying, ttsIsSupported, ttsSpeechPlay } from 'src/api/tts'
+import { ref, watch } from 'vue'
 import { useCounterStore } from '../stores/example-store'
 
-export default {
-  name: 'PopupWindow',
-  props: ['layer'],
-  setup() {
-    return {
-      ttsIsSupported,
-      ttsIsPlaying,
-      ttsSpeechPlay,
+/** Leaflet popupopen 事件对象，opt: 点位携带的业务数据 */
+interface PopupLayerEvent {
+  target: {
+    options: {
+      data: Record<string, any>
+      icon: { options: { teleport?: boolean } }
+    }
+  }
+}
 
-      rythmAranaIsSupported,
-      rythmAranaPlay,
-    }
-  },
-  data() {
-    return {
-      layer_data: {},
-      full_img_window: false,
-      marked: false,
-      teleport_type: false,
-    }
-  },
-  watch: {
-    layer(val) {
-      this.layer_data = val.target.options.data
-      this.teleport_type = val.target.options.icon.options.teleport
-      const layerid = val.target.options.data.id
-      const arr = JSON.parse(localStorage.getItem('marked_layers'))
-      const index = arr.findIndex(item => item == layerid)
-      if (index == -1) {
-        this.marked = false
-      }
-      else {
-        this.marked = true
-      }
-    },
-  },
-  methods: {
-    openURL,
-    playSound(text = '') {},
-    marklayer() {
-      this.marked = !this.marked
-      this.$emit('callback', [this.layer, this.marked])
-      this.mainStore.change_mark = true
-    },
-    closelayer() {
-      this.$emit('close')
-    },
-  },
-  computed: {
-    // 请参考pinia不使用组合式api的用法的说明文档
-    // https://pinia.web3doc.top/cookbook/options-api.html
-    ...mapStores(useCounterStore),
-  },
+const props = defineProps<{ layer: PopupLayerEvent }>()
+const emit = defineEmits<{
+  callback: [value: [PopupLayerEvent, boolean]]
+  close: []
+}>()
+
+const mainStore = useCounterStore()
+
+const layer_data = ref<Record<string, any>>({})
+const full_img_window = ref(false)
+const marked = ref(false)
+const teleport_type = ref<boolean | undefined>(false)
+
+watch(() => props.layer, (val) => {
+  layer_data.value = val.target.options.data
+  teleport_type.value = val.target.options.icon.options.teleport
+  const layerid = val.target.options.data.id
+  const arr = JSON.parse(localStorage.getItem('marked_layers') || '[]')
+  const index = arr.findIndex((item: unknown) => item == layerid)
+  marked.value = index !== -1
+})
+
+function playSound(text = '') {}
+
+function marklayer() {
+  marked.value = !marked.value
+  emit('callback', [props.layer, marked.value])
+  mainStore.change_mark = true
+}
+
+function closelayer() {
+  emit('close')
 }
 </script>
 
