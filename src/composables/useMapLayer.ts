@@ -8,6 +8,7 @@ import {
   subgroup_register,
 } from 'src/api/layer'
 import { map, mapLayerMap } from 'src/api/map_obj'
+import { isMarkedLayer } from 'src/api/marked'
 import {
   query_itemlayer_byid,
   query_itemlayer_infolist,
@@ -84,9 +85,8 @@ export function useMapLayer(options: {
               },
             })
             // 检测点位是否已被标记，若标记则为该点位着色
-            const arr = JSON.parse(localStorage.getItem('marked_layers') || '[]')
             const layerId = layer.options.data.id
-            if (arr.includes(layerId)) {
+            if (isMarkedLayer(layerId)) {
               layer_mark(layer)
             }
           })
@@ -100,9 +100,8 @@ export function useMapLayer(options: {
         const layerGroup = mapLayerMap.value?.get(value.item.id)
         layerGroup.eachLayer((layer) => {
           layer_mark(layer, 'on')
-          const arr = JSON.parse(localStorage.getItem('marked_layers') || '[]')
           const layerId = layer.options.data.id
-          if (arr.includes(layerId)) {
+          if (isMarkedLayer(layerId)) {
             layer_mark(layer)
           }
         })
@@ -125,11 +124,10 @@ export function useMapLayer(options: {
         != undefined
       ) {
         const layerGroup = mapLayerMap.value?.get(i)
-        const arr = JSON.parse(localStorage.getItem('marked_layers') || '[]')
         layerGroup.eachLayer((layer) => {
           layer_mark(layer, 'on')
           const layerId = layer.options.data.id
-          if (arr.includes(layerId)) {
+          if (isMarkedLayer(layerId)) {
             layer_mark(layer)
           }
         })

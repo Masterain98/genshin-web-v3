@@ -3,10 +3,8 @@
 import { openURL } from 'quasar'
 import { rythmAranaIsSupported, rythmAranaPlay } from 'src/api/rythm-arana'
 import { ttsIsPlaying, ttsIsSupported, ttsSpeechPlay } from 'src/api/tts'
-import { ref, watch } from 'vue'
-import { useCounterStore } from '../stores/example-store'
+import { usePopupLayer } from '../composables/usePopupLayer'
 
-/** Leaflet popupopen 事件对象，opt: 点位携带的业务数据 */
 interface PopupLayerEvent {
   target: {
     options: {
@@ -22,60 +20,41 @@ const emit = defineEmits<{
   close: []
 }>()
 
-const mainStore = useCounterStore()
-
-const layer_data = ref<Record<string, any>>({})
-const full_img_window = ref(false)
-const marked = ref(false)
-const teleport_type = ref<boolean | undefined>(false)
-
-watch(() => props.layer, (val) => {
-  layer_data.value = val.target.options.data
-  teleport_type.value = val.target.options.icon.options.teleport
-  const layerid = val.target.options.data.id
-  const arr = JSON.parse(localStorage.getItem('marked_layers') || '[]')
-  const index = arr.findIndex((item: unknown) => item == layerid)
-  marked.value = index !== -1
-})
-
-function playSound(text = '') {}
-
-function marklayer() {
-  marked.value = !marked.value
-  emit('callback', [props.layer, marked.value])
-  mainStore.change_mark = true
-}
-
-function closelayer() {
-  emit('close')
-}
+const {
+  layerData,
+  fullImgWindow,
+  marked,
+  teleportType,
+  markLayer,
+  closeLayer,
+} = usePopupLayer(() => props.layer, emit)
 </script>
 
 <template>
   <div id="opened_popup row" class="q-pa-md">
     <div class="text">
       <div class="title">
-        {{ layer_data.markerTitle }}
+        {{ layerData.markerTitle }}
       </div>
       <div class="id">
-        id:{{ layer_data.id }}
+        id:{{ layerData.id }}
       </div>
       <q-separator spaced />
       <div class="info scroll hide-scrollbar">
-        {{ layer_data.content }}
+        {{ layerData.content }}
       </div>
       <div class="layer_img_content">
         <q-img
-          v-if="!teleport_type"
+          v-if="!teleportType"
           class="layer_img"
           :src="
-            layer_data.picture == ''
+            layerData.picture == ''
               ? 'https://assets.yuanshen.site/images/noImage.png'
-              : layer_data.picture
+              : layerData.picture
           "
           spinner-color="primary"
           style="cursor: pointer"
-          @click="full_img_window = true"
+          @click="fullImgWindow = true"
         >
           <template #error>
             <div class="absolute-full flex flex-center bg-primary text-white">
@@ -84,12 +63,12 @@ function closelayer() {
           </template>
         </q-img>
         <q-avatar
-          v-if="rythmAranaIsSupported(layer_data.content)"
+          v-if="rythmAranaIsSupported(layerData.content)"
           class="music_btn hover_active_btn"
           icon="mdi-music-circle-outline"
           font-size="30px"
           text-color="white"
-          @click="rythmAranaPlay(layer_data.content)"
+          @click="rythmAranaPlay(layerData.content)"
         />
         <q-avatar
           v-if="ttsIsSupported"
@@ -97,28 +76,28 @@ function closelayer() {
           :icon="ttsIsPlaying ? 'mdi-volume-off' : 'mdi-volume-high'"
           font-size="30px"
           text-color="white"
-          @click="ttsSpeechPlay(layer_data.content)"
+          @click="ttsSpeechPlay(layerData.content)"
         />
         <q-avatar
-          v-if="layer_data.videoPath != ''"
+          v-if="layerData.videoPath != ''"
           class="video_btn"
           icon="mdi-play-speed"
           font-size="50px"
           text-color="white"
-          @click="openURL(layer_data.videoPath)"
+          @click="openURL(layerData.videoPath)"
         >
           <q-tooltip> 点击播放视频 </q-tooltip>
         </q-avatar>
       </div>
     </div>
     <div
-      v-if="!teleport_type"
+      v-if="!teleportType"
       class="toggle_btn row justify-between items-center"
       :class="{
         on: marked,
         off: !marked,
       }"
-      @click="marklayer"
+      @click="markLayer"
     >
       <div class="text_first col">
         未完成
@@ -130,16 +109,16 @@ function closelayer() {
         <div class="thumb_sign" />
       </div>
     </div>
-    <div class="close_btn" @click="closelayer" />
+    <div class="close_btn" @click="closeLayer" />
     <!-- 查看大图弹窗 -->
-    <q-dialog v-model="full_img_window">
+    <q-dialog v-model="fullImgWindow">
       <q-card style="width: 50vw; height: 50vh">
         <q-img
           class="layer_img"
           :src="
-            layer_data.picture == ''
+            layerData.picture == ''
               ? 'https://assets.yuanshen.site/images/noImage.png'
-              : layer_data.picture
+              : layerData.picture
           "
           style="height: 100%; width: 100%"
           spinner-color="primary"
