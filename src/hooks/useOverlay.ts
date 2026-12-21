@@ -9,7 +9,7 @@ import {
   createMapConfig,
   getMapPluginConfig,
 } from 'src/map/map'
-import { map, mapBounds, mapOptions } from 'src/map/mapObj'
+import { map, mapBounds, mapOptions } from 'src/map/mapState'
 import { computed, ref, watch } from 'vue'
 
 /** 分层遮罩的配置派生、选择与渲染。 */

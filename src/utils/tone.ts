@@ -7,23 +7,23 @@ export const toneIsSupported = computed(() => !!toneConstructor)
 
 export const toneFreqBase = 440 // Note 'A'
 
-export function toneFreqCalc(freq = 0, step = 0) {
+export function toneFrequency(freq = 0, step = 0) {
   return freq * 2 ** (step / 12)
 }
 
 export const toneNotes = {
-  'C': toneFreqCalc(toneFreqBase, -9), // Do    C
-  '♭D': toneFreqCalc(toneFreqBase, -8), //       ♯C    ♭D
-  'D': toneFreqCalc(toneFreqBase, -7), // Re    D
-  '♭E': toneFreqCalc(toneFreqBase, -6), //       ♯D    ♭E
-  'E': toneFreqCalc(toneFreqBase, -5), // Mi    E
-  'F': toneFreqCalc(toneFreqBase, -4), // Fa    F
-  '♭G': toneFreqCalc(toneFreqBase, -3), //       ♯F    ♭G
-  'G': toneFreqCalc(toneFreqBase, -2), // So    G
-  '♭A': toneFreqCalc(toneFreqBase, -1), //       ♯G    ♭A
-  'A': toneFreqCalc(toneFreqBase, 0), // La    A
-  '♭B': toneFreqCalc(toneFreqBase, 1), //       ♯A    ♭B
-  'B': toneFreqCalc(toneFreqBase, 2), // Ti    B
+  'C': toneFrequency(toneFreqBase, -9), // Do    C
+  '♭D': toneFrequency(toneFreqBase, -8), //       ♯C    ♭D
+  'D': toneFrequency(toneFreqBase, -7), // Re    D
+  '♭E': toneFrequency(toneFreqBase, -6), //       ♯D    ♭E
+  'E': toneFrequency(toneFreqBase, -5), // Mi    E
+  'F': toneFrequency(toneFreqBase, -4), // Fa    F
+  '♭G': toneFrequency(toneFreqBase, -3), //       ♯F    ♭G
+  'G': toneFrequency(toneFreqBase, -2), // So    G
+  '♭A': toneFrequency(toneFreqBase, -1), //       ♯G    ♭A
+  'A': toneFrequency(toneFreqBase, 0), // La    A
+  '♭B': toneFrequency(toneFreqBase, 1), //       ♯A    ♭B
+  'B': toneFrequency(toneFreqBase, 2), // Ti    B
 }
 
 export function toneNormalizeNote(noteKey = '') {
@@ -85,7 +85,7 @@ export function tonePlay(noteList = [], bpm = 60) {
     const shift = (+noteItem.gap | 0) * 12
     const noteFreq
       = shift !== 0
-        ? toneFreqCalc(toneNotes[keyNormalized], shift)
+        ? toneFrequency(toneNotes[keyNormalized], shift)
         : toneNotes[keyNormalized]
     const duration = (+noteItem.beat || 0) * beatPeriod
 

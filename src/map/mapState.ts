@@ -47,9 +47,9 @@ export function drawMap(areaCode = '提瓦特-base0') {
     // 不同底图，需要重绘地图
     clearLayers()
     removeMap()
-    const { map: mapObj, tiles: tilesObj } = createMap(mapSettings, tiles)
-    mapTiles.value = tilesObj
-    map.value = mapObj
+    const { map: mapInstance, tiles: tilesInstance } = createMap(mapSettings, tiles)
+    mapTiles.value = tilesInstance
+    map.value = mapInstance
     mapBounds.value = mapMaxBounds
     clearSelectedItems()
     redrawMap = true

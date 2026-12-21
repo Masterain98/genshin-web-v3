@@ -8,7 +8,7 @@ import {
 } from '../service/userRequest'
 import { useMapStore } from '../stores/mapStore'
 import { createNotify } from '../utils/common'
-import { fmtTs, toTimestampString, toUnixSeconds } from '../utils/time'
+import { formatTimestamp, toTimestampString, toUnixSeconds } from '../utils/time'
 
 /** 云端存档的查询、保存、冲突解决与读删除。 */
 export function useSaveData(emit: {
@@ -37,14 +37,14 @@ export function useSaveData(emit: {
       align: 'center',
       label: '创建时间',
       field: 'created_at_ts',
-      format: (val: any) => fmtTs(val),
+      format: (val: any) => formatTimestamp(val),
     },
     {
       name: 'updated_at',
       align: 'center',
       label: '最后修改时间',
       field: 'updated_at_ts',
-      format: (val: any) => fmtTs(val),
+      format: (val: any) => formatTimestamp(val),
     },
     {
       name: 'handle',
@@ -60,7 +60,7 @@ export function useSaveData(emit: {
   const cloudSave = ref<{ data: any, ts: any }>({ data: null, ts: null })
 
   function dateFormat(val: any) {
-    return fmtTs(val)
+    return formatTimestamp(val)
   }
 
   // 归一化：把 Gitee 返回的 ISO 时间换算为秒级时间戳字段

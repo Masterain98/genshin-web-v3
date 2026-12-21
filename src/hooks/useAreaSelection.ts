@@ -9,7 +9,7 @@ import {
 import { easterEggKeyBind } from 'src/api/easterEgg'
 import { queryArea } from 'src/service/baseRequest'
 import { useAreaStore } from 'src/stores/areaStore'
-import { opNonOfficialMsgShow } from 'src/utils/operation'
+import { showNonOfficialMsg } from 'src/utils/clientEnv'
 import { onMounted, ref } from 'vue'
 
 /** 地区与子地区的选择、显隐切换。 */
@@ -41,7 +41,7 @@ export function useAreaSelection() {
     areaSelectorShow.value = !areaSelectorShow.value
     childAreaShow.value = false
     childAreaHide.value = false
-    opNonOfficialMsgShow()
+    showNonOfficialMsg()
   }
 
   // 切换主地区的触发事件
@@ -66,7 +66,7 @@ export function useAreaSelection() {
       switchAreaShow()
     }
 
-    opNonOfficialMsgShow()
+    showNonOfficialMsg()
   }
 
   // 切换子地区的触发事件
@@ -74,7 +74,7 @@ export function useAreaSelection() {
     areaSelectedChild.value = area
     areaStore.selectedChildArea = area
     areaSelectorShow.value = false
-    opNonOfficialMsgShow()
+    showNonOfficialMsg()
   }
 
   // 子地区的显示隐藏

@@ -1,4 +1,4 @@
-import { map } from 'src/map/mapObj'
+import { map } from 'src/map/mapState'
 import { ref } from 'vue'
 
 /** 地图点位弹窗的显隐与当前点位状态。 */

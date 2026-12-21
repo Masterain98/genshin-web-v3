@@ -7,7 +7,7 @@ export const easterEggSequence = ref([])
 export const easterEggMotionClass = ref([])
 export const easterEggMotionDom = ref(null)
 
-const easterShortKeyAllow = [
+const easterEggKeyAllow = [
   'ArrowLeft',
   'ArrowRight',
   'ArrowUp',
@@ -15,7 +15,7 @@ const easterShortKeyAllow = [
   'KeyA',
   'KeyB',
 ]
-const easterShortKeyClass = {
+const easterEggKeyClass = {
   ArrowLeft: 'key_arrow_left',
   ArrowRight: 'key_arrow_right',
   ArrowUp: 'key_arrow_up',
@@ -23,7 +23,7 @@ const easterShortKeyClass = {
   KeyA: 'key_a',
   KeyB: 'key_b',
 }
-const easterShortKeyIgnore = [
+const easterEggKeyIgnore = [
   'Tab',
   'CapsLock',
   'ShiftLeft',
@@ -68,7 +68,7 @@ const easterEggOffSeq = [
 const easterEggOffSeqLen = easterEggOffSeq.length
 const easterEggOffSeqStr = easterEggOffSeq.join('|')
 
-export function easterEggMotionHanlder() {
+export function easterEggMotionHandler() {
   easterEggMotionClass.value = []
 }
 
@@ -76,19 +76,19 @@ export function easterEggKeyBind() {
   onKeyUp(true, (e) => {
     easterEggMotionDom.value.removeEventListener(
       'animationend',
-      easterEggMotionHanlder,
+      easterEggMotionHandler,
     )
     easterEggMotionDom.value.addEventListener(
       'animationend',
-      easterEggMotionHanlder,
+      easterEggMotionHandler,
     )
 
     const code = e.code || ''
-    if (easterShortKeyIgnore.includes(code)) {
+    if (easterEggKeyIgnore.includes(code)) {
       return
     }
-    else if (easterShortKeyAllow.includes(code)) {
-      const className = easterShortKeyClass[code] || ''
+    else if (easterEggKeyAllow.includes(code)) {
+      const className = easterEggKeyClass[code] || ''
       const classArr = className
         ? ['key_motion', className]
         : []

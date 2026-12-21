@@ -8,7 +8,7 @@ import {
   layerRegister,
   subgroupRegister,
 } from 'src/map/layer'
-import { map, mapLayerMap } from 'src/map/mapObj'
+import { map, mapLayerMap } from 'src/map/mapState'
 import {
   queryItemlayerByid,
   queryItemlayerInfolist,

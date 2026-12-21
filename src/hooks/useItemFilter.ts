@@ -1,7 +1,7 @@
 import type { ItemRecord } from 'src/types'
 import axios from 'axios'
 import _ from 'lodash'
-import { clearLayers, mapSelectedItems } from 'src/map/mapObj'
+import { clearLayers, mapSelectedItems } from 'src/map/mapState'
 import {
   queryIconlist,
   queryItemlist,
@@ -9,7 +9,7 @@ import {
 } from 'src/service/baseRequest'
 import { useAreaStore } from 'src/stores/areaStore'
 import { useMapStore } from 'src/stores/mapStore'
-import { opNonOfficialMsgShow } from 'src/utils/operation'
+import { showNonOfficialMsg } from 'src/utils/clientEnv'
 import { onMounted, ref, watch } from 'vue'
 
 /** 物品筛选：分类与图标加载、勾选、计数与已选管理。 */
@@ -183,14 +183,14 @@ export function useItemFilter(emit: {
     if (value.typeIdList.includes(10) || value.typeIdList.includes(11)) {
       emit('refresh')
     }
-    opNonOfficialMsgShow()
+    showNonOfficialMsg()
   }
 
   // 清除所有已选项
   function closeAll() {
     mapSelectedItems.value = []
     clearLayers()
-    opNonOfficialMsgShow()
+    showNonOfficialMsg()
   }
 
   // 图片路径映射表

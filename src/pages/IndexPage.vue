@@ -1,6 +1,6 @@
 <!-- 地图主页 -->
 <script setup lang="ts">
-import { drawMap, map, mapDom } from 'src/map/mapObj'
+import { drawMap, map, mapDom } from 'src/map/mapState'
 import { createUrlTargetController } from 'src/map/urlTarget'
 import { isVisitorExpired, questRequest, setUserData } from 'src/service/userRequest'
 import { defineAsyncComponent, onMounted, ref, watch } from 'vue'
@@ -14,8 +14,8 @@ import { useMapPopup } from '../hooks/useMapPopup'
 import { mapLoadConfig, mapPluginConfig } from '../map/config'
 import { useAreaStore } from '../stores/areaStore'
 import { useMapStore } from '../stores/mapStore'
+import { isOfficialClient } from '../utils/clientEnv'
 import { setStorage } from '../utils/common'
-import { opIsOfficial } from '../utils/operation'
 
 const AreaSelector = defineAsyncComponent(
   () => import('../components/AreaSelector.vue'),
@@ -154,7 +154,7 @@ watch(() => mapStore.teleportList, () => {
       <div
         id="map"
         ref="mapDom"
-        :class="!opIsOfficial ? 'non-official' : ''"
+        :class="!isOfficialClient ? 'non-official' : ''"
       />
     </div>
     <!-- 地区选择器 -->

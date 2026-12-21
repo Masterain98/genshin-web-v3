@@ -181,7 +181,7 @@ function nowTimestampString() {
 }
 
 /** 展示用：任意输入 → 本地时间文本（唯一格式化出口） */
-function fmtTs(val, pattern = 'YYYY-MM-DD HH:mm:ss') {
+function formatTimestamp(val, pattern = 'YYYY-MM-DD HH:mm:ss') {
   const sec = toUnixSeconds(val)
   return sec == null
     ? '未知时间'
@@ -189,7 +189,7 @@ function fmtTs(val, pattern = 'YYYY-MM-DD HH:mm:ss') {
 }
 
 export {
-  fmtTs,
+  formatTimestamp,
   nowTimestampString,
   nowUnixSeconds,
   toTimestampString,

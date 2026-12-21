@@ -1,7 +1,7 @@
 import { Dialog } from 'quasar'
 import { computed, ref } from 'vue'
 
-export const opIsOfficial = computed(() => {
+export const isOfficialClient = computed(() => {
   const ua = (window?.navigator?.userAgent || '').trim()
   if (!ua) {
     return false
@@ -14,15 +14,15 @@ export const opIsOfficial = computed(() => {
   return true
 })
 
-export const opNonOfficialMsgVisible = ref(false)
+export const nonOfficialMsgVisible = ref(false)
 
-export function opNonOfficialMsgShow() {
-  if (opNonOfficialMsgVisible.value) {
+export function showNonOfficialMsg() {
+  if (nonOfficialMsgVisible.value) {
     return
   }
 
-  if (!opIsOfficial.value) {
-    opNonOfficialMsgVisible.value = true
+  if (!isOfficialClient.value) {
+    nonOfficialMsgVisible.value = true
     Dialog.create({
       title: '【空荧酒馆】通知',
       html: true,
