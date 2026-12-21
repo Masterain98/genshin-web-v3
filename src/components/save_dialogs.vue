@@ -1,334 +1,27 @@
 <script setup lang="ts">
-import { useQuasar } from 'quasar'
-import { onMounted, ref, watch } from 'vue'
-import { create_notify } from '../api/common'
-import { fmtTs, toTimestampString, toUnixSeconds } from '../api/time'
-import {
-  add_gitee_gist,
-  delete_gitee_gist,
-  edit_gitee_gist,
-  get_gitee_gist,
-} from '../service/user_request'
-import { useCounterStore } from '../stores/example-store'
+import { useSaveData } from '../composables/useSaveData'
 
 const emit = defineEmits<{
   load: [value: any]
 }>()
 
-const $q = useQuasar()
-const mainStore = useCounterStore()
-
-const save_id = ref<string | null>('')
-const save_data = ref<any[]>([])
-const save_columns: any[] = [
-  {
-    name: 'state',
-    align: 'center',
-    label: '状态',
-    field: 'state',
-  },
-  {
-    name: 'description',
-    align: 'center',
-    label: '存档名称',
-    field: 'description',
-  },
-  {
-    name: 'created_at',
-    align: 'center',
-    label: '创建时间',
-    field: 'created_at_ts',
-    format: (val: any) => fmtTs(val),
-  },
-  {
-    name: 'updated_at',
-    align: 'center',
-    label: '最后修改时间',
-    field: 'updated_at_ts',
-    format: (val: any) => fmtTs(val),
-  },
-  {
-    name: 'handle',
-    align: 'center',
-    label: '操作',
-    field: 'handle',
-  },
-]
-const loading = ref(false)
-const save_marked = ref(false)
-const save_compare_window = ref(false)
-const local_save = ref<{ data: any, ts: any }>({ data: null, ts: null })
-const cloud_save = ref<{ data: any, ts: any }>({ data: null, ts: null })
-
-function dateformat(val: any) {
-  return fmtTs(val)
-}
-
-// 归一化：把 Gitee 返回的 ISO 时间换算为秒级时间戳字段
-function normalize_gist(gist: any) {
-  gist.created_at_ts = toUnixSeconds(gist.created_at)
-  gist.updated_at_ts = toUnixSeconds(gist.updated_at)
-  return gist
-}
-
-// 查询存档信息
-async function query_saves() {
-  loading.value = true
-  save_data.value = []
-  await get_gitee_gist().then((res) => {
-    loading.value = false
-    for (const i of res.data) {
-      if (i.files.Data_KYJG != undefined) {
-        save_data.value.push(normalize_gist(i))
-      }
-    }
-  })
-}
-
-// 新增存档
-function add_save() {
-  loading.value = true
-  const data = {
-    files: {
-      Data_KYJG: { content: '[]' },
-      Time_KYJG: { content: '{}' },
-    },
-    description: '新的存档',
-  }
-  add_gitee_gist(data).then((res) => {
-    loading.value = false
-    if (res.status == 201) {
-      create_notify('新存档创建成功！')
-      query_saves()
-    }
-  })
-}
-
-// 保存
-function update_save() {
-  get_gitee_gist().then((res) => {
-    const local_data = save_data.value.find(item => item.id == save_id.value)
-    const cloud_data = res.data.find((item: any) => item.id == save_id.value)
-    if (!cloud_data) {
-      alert('未查询到该存档在服务器上的信息，请刷新后重试')
-      return
-    }
-    if (!local_data) {
-      alert('未查询到本地存档信息，请刷新后重试')
-      return
-    }
-    // 秒级时间戳数值比较：现拉对象未经过 normalize_gist，
-    // 在这里现场归一化，两侧始终同源同级，避免 undefined 参与比较
-    const cloud_ts = toUnixSeconds(cloud_data.updated_at)
-    const local_ts = toUnixSeconds(local_data.updated_at)
-    if (cloud_ts !== local_ts) {
-      local_save.value = {
-        data: local_data,
-        ts: toUnixSeconds(localStorage.getItem('_yuanshenmap_save_time')),
-      }
-      cloud_save.value = { data: cloud_data, ts: cloud_ts }
-      save_compare_window.value = true
-    }
-    else {
-      submit_data()
-    }
-  })
-}
-
-// 存档冲突解决
-function save_compare(index: number) {
-  switch (index) {
-    case 1:
-      if (confirm('你确定要使用本地存档吗')) {
-        localStorage.setItem(
-          '_yuanshenmap_saveid',
-          local_save.value.data.id,
-        )
-        if (local_save.value.ts != null) {
-          localStorage.setItem(
-            '_yuanshenmap_save_time',
-            String(local_save.value.ts),
-          )
-        }
-      }
-      submit_data()
-      break
-    case 2:
-      if (confirm('你确定要使用云端存档吗')) {
-        // 交由父组件统一读档：写 saveid/save_time 并把云端数据覆盖到本地
-        emit('load', {
-          data: cloud_save.value.data,
-          id: save_id.value,
-        })
-      }
-      break
-  }
-  save_compare_window.value = false
-}
-
-function submit_data() {
-  loading.value = true
-  const marked_layers = JSON.parse(localStorage.getItem('marked_layers') || '[]')
-  const marked_timelayers = JSON.parse(
-    localStorage.getItem('marked_timelayers') || '[]',
-  )
-  for (const i in marked_layers) {
-    marked_layers[i] = marked_layers[i].toString()
-  }
-  const update_data = {
-    id: save_id.value,
-    files: {
-      Data_KYJG: {
-        content: JSON.stringify(marked_layers),
-      },
-      Time_KYJG: {
-        content: JSON.stringify(marked_timelayers),
-      },
-    },
-  }
-  edit_gitee_gist(update_data)
-    .then((res) => {
-      loading.value = false
-      if (res.status == 200) {
-        create_notify('保存成功！')
-        // 以服务端返回的最新 updated_at 刷新本地时间锚点（秒级）
-        const ts = toTimestampString(res.data?.updated_at)
-        if (ts) {
-          localStorage.setItem('_yuanshenmap_save_time', ts)
-        }
-        query_saves()
-        mainStore.change_mark = false
-      }
-    })
-    .catch((error) => {
-      create_notify(`保存失败！${error.response.data.message}`, 'negative')
-    })
-}
-
-// 存档更名
-function edit_save_name(savedata: any) {
-  $q
-    .dialog({
-      message: '请输入新的存档名称',
-      prompt: {
-        model: '',
-        isValid: (val: string) => val.length > 0,
-        type: 'text', // optional
-      },
-      cancel: true,
-    })
-    .onOk((data) => {
-      loading.value = true
-      const update_data = {
-        id: savedata.id,
-        description: data,
-      }
-      edit_gitee_gist(update_data)
-        .then((res) => {
-          loading.value = false
-          if (res.status == 200) {
-            create_notify('修改成功！')
-          }
-          query_saves()
-        })
-        .catch((error) => {
-          create_notify(
-            `修改失败！${error.response.data.message}`,
-            'negative',
-          )
-        })
-    })
-}
-
-// 读档
-function load_save(data: any) {
-  emit('load', {
-    data,
-    id: save_id.value,
-  })
-}
-
-// 删除存档
-function delete_save(data: any) {
-  if (confirm('你确定要删除存档吗?')) {
-    delete_gitee_gist(data).then((res) => {
-      if (res.status == 204) {
-        create_notify('删除成功！')
-        query_saves()
-      }
-    })
-  }
-}
-
-// 注销
-function log_out() {
-  if (confirm('你确定要登出吗？')) {
-    localStorage.removeItem('_gitee_usercode')
-    window.location.reload()
-  }
-}
-
-watch(() => mainStore.change_mark, (val) => {
-  save_marked.value = val
-})
-
-onMounted(() => {
-  save_id.value = localStorage.getItem('_yuanshenmap_saveid')
-  query_saves().then(() => {
-    const local_save = JSON.parse(localStorage.getItem('marked_layers') || '[]')
-    if (save_id.value == null) {
-      if (local_save.length != 0) {
-        alert('检测到你有本地存档未上传至云端，已自动为您新建存档')
-        loading.value = true
-        const data = {
-          files: {
-            Data_KYJG: { content: '[]' },
-            Time_KYJG: { content: '{}' },
-          },
-          description: '新的存档',
-        }
-        add_gitee_gist(data).then((res) => {
-          if (res.status == 201) {
-            create_notify('新存档创建成功！')
-            save_id.value = res.data.id
-            localStorage.setItem('_yuanshenmap_saveid', res.data.id)
-            const marked_layers = JSON.parse(
-              localStorage.getItem('marked_layers') || '[]',
-            )
-            const marked_timelayers = JSON.parse(
-              localStorage.getItem('marked_timelayers') || '[]',
-            )
-            const update_data = {
-              id: save_id.value,
-              files: {
-                Data_KYJG: {
-                  content: JSON.stringify(marked_layers),
-                },
-                Time_KYJG: {
-                  content: JSON.stringify(marked_timelayers),
-                },
-              },
-            }
-            edit_gitee_gist(update_data).then((res) => {
-              if (res.status == 200) {
-                create_notify('已读取存档')
-                get_gitee_gist().then((res) => {
-                  save_data.value = []
-                  loading.value = false
-                  for (const i of res.data) {
-                    if (i.files.Data_KYJG != undefined) {
-                      save_data.value.push(normalize_gist(i))
-                    }
-                  }
-                })
-              }
-            })
-          }
-        })
-      }
-    }
-  })
-})
+const {
+  saveId,
+  saveData,
+  saveColumns,
+  loading,
+  saveCompareWindow,
+  localSave,
+  cloudSave,
+  dateFormat,
+  addSave,
+  updateSave,
+  saveCompare,
+  editSaveName,
+  loadSave,
+  deleteSave,
+  logOut,
+} = useSaveData(emit)
 </script>
 
 <template>
@@ -336,8 +29,8 @@ onMounted(() => {
     <div class="pc_saves desktop-only">
       <q-table
         title="存档列表"
-        :rows="save_data"
-        :columns="save_columns"
+        :rows="saveData"
+        :columns="saveColumns"
         row-key="id"
         :rows-per-page-options="[0]"
         style="min-width: 70vh"
@@ -349,23 +42,20 @@ onMounted(() => {
               color="primary"
               label="新建存档"
               style="margin-right: 15rem"
-              @click="add_save"
+              @click="addSave"
             />
             <q-btn
               color="primary"
               label="保存"
               style="margin-right: 15rem"
-              @click="update_save"
-            >
-              <!-- <q-badge v-if="save_marked" color="red" rounded floating />
-            <q-tooltip v-if="save_marked"> 有改动尚未保存 </q-tooltip> -->
-            </q-btn>
-            <q-btn color="red" label="注销" @click="log_out" />
+              @click="updateSave"
+            />
+            <q-btn color="red" label="注销" @click="logOut" />
           </div>
         </template>
         <template #body-cell-state="props">
           <q-td class="text-center handles">
-            <div v-if="save_id == props.row.id" class="text-red text-bold">
+            <div v-if="saveId == props.row.id" class="text-red text-bold">
               激活中
             </div>
             <div v-else class="text-grey">
@@ -378,17 +68,17 @@ onMounted(() => {
             <a
               href="javascript:;"
               style="margin-right: 10px"
-              @click="edit_save_name(props.row)"
+              @click="editSaveName(props.row)"
             >重命名</a>
             <a
               href="javascript:;"
               style="margin-right: 10px"
-              @click="load_save(props.row)"
+              @click="loadSave(props.row)"
             >读档</a>
             <a
-              v-if="save_id != props.row.id"
+              v-if="saveId != props.row.id"
               href="javascript:;"
-              @click="delete_save(props.row)"
+              @click="deleteSave(props.row)"
             >删除存档</a>
           </q-td>
         </template>
@@ -405,21 +95,21 @@ onMounted(() => {
               name="mdi-plus-circle"
               color="primary"
               size="28px"
-              @click="add_save"
+              @click="addSave"
             />
             <q-icon
               name="mdi-arrow-up-bold-circle"
               style="margin-left: 5px"
               color="secondary"
               size="28px"
-              @click="update_save"
+              @click="updateSave"
             />
             <q-icon
               name="mdi-minus-circle"
               style="margin-left: 5px"
               color="red"
               size="28px"
-              @click="log_out"
+              @click="logOut"
             />
             <q-icon
               v-close-popup
@@ -430,18 +120,18 @@ onMounted(() => {
           </div>
         </div>
         <div
-          v-for="(i, index) in save_data"
+          v-for="(i, index) in saveData"
           :key="index"
           class="mobile_save_container q-pa-sm"
-          :class="{ on: save_id == i.id }"
+          :class="{ on: saveId == i.id }"
         >
           <div
             class="row items-center justify-between"
             style="margin-bottom: 10px"
           >
-            <div class="title text-bold" :class="{ on: save_id == i.id }">
+            <div class="title text-bold" :class="{ on: saveId == i.id }">
               {{
-                save_id == i.id ? `${i.description}(当前激活)` : i.description
+                saveId == i.id ? `${i.description}(当前激活)` : i.description
               }}
             </div>
             <div class="btns row justify-end">
@@ -449,35 +139,35 @@ onMounted(() => {
                 name="mdi-arrow-down-circle"
                 color="primary"
                 size="26px"
-                @click="load_save(i)"
+                @click="loadSave(i)"
               />
               <q-icon
                 name="mdi-pencil-circle"
                 color="secondary"
                 size="26px"
                 style="margin-left: 3px"
-                @click="edit_save_name(i)"
+                @click="editSaveName(i)"
               />
               <q-icon
-                v-if="save_id != i.id"
+                v-if="saveId != i.id"
                 name="mdi-delete"
                 color="red"
                 size="26px"
                 style="margin-left: 3px"
-                @click="delete_save(i)"
+                @click="deleteSave(i)"
               />
             </div>
           </div>
           <div class="date">
-            创建时间：{{ dateformat(i.created_at) }}
+            创建时间：{{ dateFormat(i.created_at) }}
           </div>
           <div class="date">
-            最后更新时间:{{ dateformat(i.updated_at) }}
+            最后更新时间:{{ dateFormat(i.updated_at) }}
           </div>
         </div>
       </q-card>
     </div>
-    <q-dialog v-model="save_compare_window">
+    <q-dialog v-model="saveCompareWindow">
       <q-card style="min-width: 500px">
         <q-card-section>
           <div class="text-bold" style="font-size: 24px">
@@ -490,7 +180,7 @@ onMounted(() => {
         <q-card-section style="padding-top: 0">
           <div
             class="local_saves row items-center cursor-pointer"
-            @click="save_compare(1)"
+            @click="saveCompare(1)"
           >
             <div>
               <q-icon name="mdi-laptop" color="purple" size="48px" />
@@ -499,7 +189,7 @@ onMounted(() => {
               <div class="text-bold">
                 本地存档
               </div>
-              <div>最后修改时间：{{ dateformat(local_save.ts) }}</div>
+              <div>最后修改时间：{{ dateFormat(localSave.ts) }}</div>
             </div>
           </div>
         </q-card-section>
@@ -507,7 +197,7 @@ onMounted(() => {
         <q-card-section>
           <div
             class="cloud_saves row items-center cursor-pointer"
-            @click="save_compare(2)"
+            @click="saveCompare(2)"
           >
             <div>
               <q-icon name="mdi-cloud-outline" color="primary" size="48px" />
@@ -516,7 +206,7 @@ onMounted(() => {
               <div class="text-bold">
                 云端存档
               </div>
-              <div>最后修改时间：{{ dateformat(cloud_save.ts) }}</div>
+              <div>最后修改时间：{{ dateFormat(cloudSave.ts) }}</div>
             </div>
           </div>
         </q-card-section>
