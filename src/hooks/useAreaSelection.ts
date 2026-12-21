@@ -1,11 +1,4 @@
 import type { AreaItem } from 'src/types'
-import {
-  areaFirstChild,
-  areaFirstTop,
-  areaList,
-  areaSelectedChild,
-  areaSelectedTop,
-} from 'src/api/area'
 import { useEasterEgg } from 'src/hooks/useEasterEgg'
 import { queryArea } from 'src/service/baseRequest'
 import { useAreaStore } from 'src/stores/areaStore'
@@ -28,10 +21,9 @@ export function useAreaSelection() {
       isTraverse: true,
       parentId: -1,
     }).then((res) => {
-      areaList.value = res.data.data || []
-      areaStore.areaList = areaList.value
-      areaSelectedTop.value = areaFirstTop.value
-      changeArea(areaSelectedTop.value)
+      areaStore.areaList = res.data.data || []
+      areaStore.selectedTopArea = areaStore.areaFirstTop
+      changeArea(areaStore.selectedTopArea)
       areaSelectorShow.value = true
     })
   })
@@ -48,16 +40,15 @@ export function useAreaSelection() {
   function changeArea(area: Partial<AreaItem>, autoCloseChild = false) {
     let resetChild = true
     if (
-      areaSelectedChild.value?.code
-      && areaSelectedTop.value.code === area.code
+      areaStore.selectedChildArea?.code
+      && areaStore.selectedTopArea.code === area.code
     ) {
       resetChild = false
     }
-    areaSelectedTop.value = area
+    areaStore.selectedTopArea = area
     areaStore.selectedArea = area.name
     if (resetChild) {
-      areaSelectedChild.value = areaFirstChild.value
-      areaStore.selectedChildArea = areaFirstChild.value
+      areaStore.selectedChildArea = areaStore.areaFirstChild
     }
     childAreaShow.value = true
     childAreaHide.value = false
@@ -71,7 +62,6 @@ export function useAreaSelection() {
 
   // 切换子地区的触发事件
   function changeChildArea(area: Partial<AreaItem>) {
-    areaSelectedChild.value = area
     areaStore.selectedChildArea = area
     areaSelectorShow.value = false
     showNonOfficialMsg()

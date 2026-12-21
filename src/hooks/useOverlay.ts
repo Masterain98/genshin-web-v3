@@ -1,6 +1,5 @@
 import type { AreaItem } from 'src/types'
 import _ from 'lodash'
-import { areaMapCode } from 'src/api/area'
 import { mapPluginConfig } from 'src/map/config'
 import { layerGroupRegister } from 'src/map/layer'
 import {
@@ -10,10 +9,12 @@ import {
   getMapPluginConfig,
 } from 'src/map/map'
 import { map, mapBounds, mapOptions } from 'src/map/mapState'
+import { useAreaStore } from 'src/stores/areaStore'
 import { computed, ref, watch } from 'vue'
 
 /** 分层遮罩的配置派生、选择与渲染。 */
 export function useOverlay(getArea: () => Partial<AreaItem>) {
+  const areaStore = useAreaStore()
   const area = computed(() => getArea())
 
   const lodashTemplateOptions = {
@@ -72,7 +73,7 @@ export function useOverlay(getArea: () => Partial<AreaItem>) {
         continue
       }
 
-      const configAreaData = areaMapCode.value[configAreaCode] || {}
+      const configAreaData = areaStore.areaMapCode[configAreaCode] || {}
       const configPluginConfig = getMapPluginConfig(configAreaCode)
       const configOverlay = Boolean(configPluginConfig.overlay)
       const configOptions = configOverlay

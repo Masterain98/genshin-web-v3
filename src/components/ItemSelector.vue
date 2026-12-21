@@ -1,12 +1,14 @@
 <!-- 物品选择器 -->
 <script setup lang="ts">
-import { areaSelectorDom } from 'src/api/area'
+import { useAreaStore } from 'src/stores/areaStore'
 import { useItemFilter } from '../hooks/useItemFilter'
 
 const emit = defineEmits<{
   callback: [value: unknown[]]
   refresh: []
 }>()
+
+const areaStore = useAreaStore()
 
 const baseUrl = import.meta.env.BASE_URL
 
@@ -193,7 +195,7 @@ const {
           </div>
         </div>
         <!-- 地区选择器（远程挂载） -->
-        <div ref="areaSelectorDom" class="area_selector_foreign" />
+        <div :ref="el => areaStore.areaSelectorDom = el" class="area_selector_foreign" />
       </div>
     </div>
   </div>
