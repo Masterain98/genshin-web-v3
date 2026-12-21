@@ -2,7 +2,7 @@ import type { AreaItem } from 'src/types'
 import _ from 'lodash'
 import { areaMapCode } from 'src/api/area'
 import { mapPluginConfig } from 'src/map/config'
-import { layergroupRegister } from 'src/map/layer'
+import { layerGroupRegister } from 'src/map/layer'
 import {
   addMapOverlay,
   addMapPolygon,
@@ -330,9 +330,9 @@ export function useOverlay(getArea: () => Partial<AreaItem>) {
     return overlayInitDataMap
   })
 
-  const overlayLayerHandle = ref(layergroupRegister())
-  const tileLayerHandle = ref(layergroupRegister())
-  const maskLayerHandle = ref(layergroupRegister())
+  const overlayLayerHandle = ref(layerGroupRegister())
+  const tileLayerHandle = ref(layerGroupRegister())
+  const maskLayerHandle = ref(layerGroupRegister())
 
   function overlayInit() {
     overlayAreaTab.value = area.value?.code || ''

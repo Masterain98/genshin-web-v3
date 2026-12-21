@@ -10,11 +10,11 @@
 
 import type { ClusterMarker } from 'src/types/leafletPlugins'
 import * as L from 'leaflet'
-import { layergroupRegister, layerMark } from 'src/map/layer'
+import { layerGroupRegister, layerMark } from 'src/map/layer'
 import { map, mapLayerMap } from 'src/map/mapState'
 import {
-  queryItemlayerByid,
-  queryItemlayerInfolist,
+  queryItemLayerById,
+  queryItemLayerInfoList,
 } from 'src/service/baseRequest'
 
 // 等待底图就绪的重试策略
@@ -54,13 +54,13 @@ export function parseUrlTarget(query) {
  * 创建 URL 定位控制器。
  * @param {object} hooks
  * @param {Function} hooks.getPopupDom    返回弹窗容器 DOM，用于 bindPopup
- * @param {Function} hooks.onPopupOpen    弹窗打开时回调，签名 (e, layergroup)
+ * @param {Function} hooks.onPopupOpen    弹窗打开时回调，签名 (e, layerGroup)
  * @param {Function} hooks.setLoading     设置页面 loading 状态，签名 (boolean)
  * @param {Function} hooks.getItemIcon    按 item 信息取图标 URL，签名 (item) => string
  */
 export interface UrlTargetHooks {
   getPopupDom?: () => HTMLElement
-  onPopupOpen?: (e: unknown, layergroup: L.LayerGroup) => void
+  onPopupOpen?: (e: unknown, layerGroup: L.LayerGroup) => void
   setLoading?: (value: boolean) => void
   getItemIcon?: (item: Record<string, unknown>) => string
 }
@@ -94,7 +94,7 @@ export function createUrlTargetController(hooks: UrlTargetHooks = {}) {
     if (!Number.isFinite(markerId))
       return
     setLoading(true)
-    queryItemlayerByid({
+    queryItemLayerById({
       markerIdList: [markerId],
     })
       .then((res) => {
@@ -118,7 +118,7 @@ export function createUrlTargetController(hooks: UrlTargetHooks = {}) {
       = hooks.getItemIcon?.(itemInfo)
         ?? 'https://assets.yuanshen.site/icons/-1.png'
 
-    queryItemlayerInfolist({
+    queryItemLayerInfoList({
       typeIdList: [],
       areaIdList: [],
       itemIdList: [itemId],
@@ -126,9 +126,9 @@ export function createUrlTargetController(hooks: UrlTargetHooks = {}) {
     })
       .then((res) => {
         const data = res?.data?.data || []
-        const layergroup = layergroupRegister(true, data, iconUrl)
+        const layerGroup = layerGroupRegister(true, data, iconUrl)
 
-        layergroup.eachLayer((layer) => {
+        layerGroup.eachLayer((layer) => {
           const marker = layer as unknown as ClusterMarker
           marker.bindPopup(hooks.getPopupDom?.(), {
             offset: L.point(0, -35),
@@ -136,7 +136,7 @@ export function createUrlTargetController(hooks: UrlTargetHooks = {}) {
           marker.on({
             popupopen: (e) => {
               if (typeof hooks.onPopupOpen === 'function') {
-                hooks.onPopupOpen(e, layergroup)
+                hooks.onPopupOpen(e, layerGroup)
               }
             },
           })
@@ -146,14 +146,14 @@ export function createUrlTargetController(hooks: UrlTargetHooks = {}) {
           }
         })
 
-        map.value?.addLayer(layergroup)
+        map.value?.addLayer(layerGroup)
         if (itemId != null) {
-          mapLayerMap.value?.set(itemId, layergroup)
+          mapLayerMap.value?.set(itemId, layerGroup)
         }
         setLoading(false)
 
         let target: ClusterMarker | null = null
-        layergroup.eachLayer((layer) => {
+        layerGroup.eachLayer((layer) => {
           const marker = layer as unknown as ClusterMarker
           if (String(marker.options.data.id) === String(focusId)) {
             target = marker

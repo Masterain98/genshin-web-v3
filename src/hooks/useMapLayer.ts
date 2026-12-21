@@ -3,15 +3,15 @@ import type { useMapPopup } from './useMapPopup'
 import * as L from 'leaflet'
 import { isMarkedLayer } from 'src/api/marked'
 import {
-  layergroupRegister,
+  layerGroupRegister,
   layerMark,
   layerRegister,
-  subgroupRegister,
+  subGroupRegister,
 } from 'src/map/layer'
 import { map, mapLayerMap } from 'src/map/mapState'
 import {
-  queryItemlayerByid,
-  queryItemlayerInfolist,
+  queryItemLayerById,
+  queryItemLayerInfoList,
 } from 'src/service/baseRequest'
 import { useAreaStore } from 'src/stores/areaStore'
 import { useMapStore } from 'src/stores/mapStore'
@@ -36,7 +36,7 @@ export function useMapLayer(options: {
   // 非响应式运行时对象
   let teleportGroup: any = null
   const teleportMap = new Map<string, any>()
-  let bxGroup: any
+  let chestGroup: any
 
   // 接收物品选择器回传的图标列表
   function setIconList(value: any[]) {
@@ -52,13 +52,13 @@ export function useMapLayer(options: {
   }
 
   // 切换点位的显隐
-  function switchLayergroup(value: any) {
+  function switchLayerGroup(value: any) {
     // 添加点位组
     if (value.type == 1) {
       // 如果没有点位缓存，则请求点位信息
       if (!mapLayerMap.value?.has(value.item.id)) {
         loading.value = true
-        queryItemlayerInfolist({
+        queryItemLayerInfoList({
           typeIdList: [],
           areaIdList: [],
           itemIdList: [value.item.id],
@@ -70,10 +70,10 @@ export function useMapLayer(options: {
             value.item.typeIdList.includes(10)
             || value.item.typeIdList.includes(11)
           ) {
-            layerGroup = subgroupRegister(bxGroup, res.data.data, iconUrl)
+            layerGroup = subGroupRegister(chestGroup, res.data.data, iconUrl)
           }
           else {
-            layerGroup = layergroupRegister(true, res.data.data, iconUrl)
+            layerGroup = layerGroupRegister(true, res.data.data, iconUrl)
           }
           // 为每个点位绑定点击时弹出弹窗函数
           layerGroup.eachLayer((layer) => {
@@ -117,7 +117,7 @@ export function useMapLayer(options: {
   }
 
   // 刷新点位的状态
-  function refreshLayergroup() {
+  function refreshLayerGroup() {
     loading.value = true
     for (const i of mapLayerMap.value?.keys()) {
       if (
@@ -142,7 +142,7 @@ export function useMapLayer(options: {
   function markCount() {
     if (localStorage.getItem('marked_layers') != null) {
       const arr = JSON.parse(localStorage.getItem('marked_layers') || '[]')
-      queryItemlayerByid({
+      queryItemLayerById({
         markerIdList: arr || [],
       }).then((res) => {
         for (const i of res.data.data) {
@@ -168,7 +168,7 @@ export function useMapLayer(options: {
 
   // 弹窗的标记功能
   function popupCallback(data: any[]) {
-    const markLayer = popup.handleLayergroup.value.getLayer(
+    const markLayer = popup.handleLayerGroup.value.getLayer(
       data[0].target._leaflet_id,
     )
     layerMark(markLayer)
@@ -241,9 +241,9 @@ export function useMapLayer(options: {
           iconUrl: getItemIcon(i),
         })
       }
-      const layerGroup = layergroupRegister(false)
+      const layerGroup = layerGroupRegister(false)
       // 生成传送点位列表
-      queryItemlayerInfolist({
+      queryItemLayerInfoList({
         typeIdList: [],
         areaIdList: [],
         itemIdList: itemList,
@@ -310,7 +310,7 @@ export function useMapLayer(options: {
   }
 
   // 读取存档数据
-  function loadSavedata(data: any) {
+  function loadSaveData(data: any) {
     localStorage.setItem('marked_layers', JSON.stringify([]))
     const localData = new Set(
       JSON.parse(localStorage.getItem('marked_layers') || '[]'),
@@ -325,7 +325,7 @@ export function useMapLayer(options: {
       ...saveData,
     ]))
     localStorage.setItem('marked_layers', JSON.stringify(newData))
-    refreshLayergroup()
+    refreshLayerGroup()
     localStorage.setItem('marked_count', JSON.stringify([]))
     mapStore.layerCount = new Map()
     markCount()
@@ -374,8 +374,8 @@ export function useMapLayer(options: {
   }
 
   // 创建点位聚合组
-  function initBxGroup() {
-    bxGroup = L.markerClusterGroup({
+  function initChestGroup() {
+    chestGroup = L.markerClusterGroup({
       maxClusterRadius(e) {
         let radius = 5
         const radiusMap = new Map([
@@ -395,8 +395,8 @@ export function useMapLayer(options: {
     }).addTo(map.value)
   }
 
-  function getBxGroup() {
-    return bxGroup
+  function getChestGroup() {
+    return chestGroup
   }
 
   return {
@@ -408,18 +408,18 @@ export function useMapLayer(options: {
     undergroundShow,
     setIconList,
     getItemIcon,
-    switchLayergroup,
-    refreshLayergroup,
+    switchLayerGroup,
+    refreshLayerGroup,
     markCount,
     popupCallback,
     updateClusterByMarker,
     teleportLayerInit,
     teleportSwitch,
-    loadSavedata,
+    loadSaveData,
     toggleLoading,
     opacitySwitch,
     undergroundOpacitySwitch,
-    initBxGroup,
-    getBxGroup,
+    initChestGroup,
+    getChestGroup,
   }
 }

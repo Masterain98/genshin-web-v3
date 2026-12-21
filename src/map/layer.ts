@@ -238,7 +238,7 @@ function createIconOptions(
 /**
  * 生成点位
  * @param {Array} data  要生成点位的点位数据数组
- * @param {string} iconurl 点位图标链接
+ * @param {string} iconUrl 点位图标链接
  * @returns {object} marker对象
  */
 interface MarkerData {
@@ -248,11 +248,11 @@ interface MarkerData {
   [key: string]: unknown
 }
 
-function layerRegister(data: MarkerData, iconurl: string, type = 'off') {
+function layerRegister(data: MarkerData, iconUrl: string, type = 'off') {
   const extra = data.extra
   console.log(extra)
   const marker = L.marker(data.position.split(',') as unknown as L.LatLngExpression, {
-    icon: L.divIcon(createIconOptions(iconurl, type, extra)),
+    icon: L.divIcon(createIconOptions(iconUrl, type, extra)),
     data: {
       ...data,
     },
@@ -264,34 +264,34 @@ function layerRegister(data: MarkerData, iconurl: string, type = 'off') {
 /**
  * 生成点位组
  * @param {Array} data  要生成点位的点位数据数组
- * @param {string} iconurl 点位图标链接
+ * @param {string} iconUrl 点位图标链接
  * @returns {object} layerGroup对象
  */
-function layergroupRegister(gather = true, data: MarkerData[] = [], iconurl = '') {
+function layerGroupRegister(gather = true, data: MarkerData[] = [], iconUrl = '') {
   const layerGroup = L.markerClusterGroup({
-    iconUrl: iconurl,
+    iconUrl,
     maxClusterRadius: gather ? 24 : 0,
   })
   const markers = []
   for (const i of data) {
-    markers.push(layerRegister(i, iconurl))
+    markers.push(layerRegister(i, iconUrl))
   }
   layerGroup.addLayers(markers)
   return layerGroup
 }
-function layergroupRegisterPrototype() {
+function layerGroupRegisterPrototype() {
   return L.layerGroup()
 }
 /**
  * 生成点位子组
  * @param {Array} data  要生成点位的点位数据数组
- * @param {string} iconurl 点位图标链接
+ * @param {string} iconUrl 点位图标链接
  * @returns {object} subGroup对象
  */
-function subgroupRegister(parentGroup: L.LayerGroup, data: MarkerData[] = [], iconurl: string) {
+function subGroupRegister(parentGroup: L.LayerGroup, data: MarkerData[] = [], iconUrl: string) {
   const markers = []
   for (const i of data) {
-    markers.push(layerRegister(i, iconurl))
+    markers.push(layerRegister(i, iconUrl))
   }
   const subGroup = L.featureGroup.subGroup(parentGroup, markers)
   return subGroup
@@ -307,10 +307,10 @@ type TypedMarker = L.Marker & {
   }
 }
 
-function layerMark(layer: TypedMarker, marktype?: string): TypedMarker {
-  const type = marktype == undefined
+function layerMark(layer: TypedMarker, markType?: string): TypedMarker {
+  const type = markType == undefined
     ? layer.options.icon.options.type
-    : marktype
+    : markType
   let icon: L.DivIcon
   const extra = layer.options.data.extra
   const iconUrl = layer.options.icon.options.iconUrl as string
@@ -328,9 +328,9 @@ function layerMark(layer: TypedMarker, marktype?: string): TypedMarker {
 }
 export {
   createIconOptions,
-  layergroupRegister,
-  layergroupRegisterPrototype,
+  layerGroupRegister,
+  layerGroupRegisterPrototype,
   layerMark,
   layerRegister,
-  subgroupRegister,
+  subGroupRegister,
 }

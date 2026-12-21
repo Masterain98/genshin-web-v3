@@ -3,8 +3,8 @@ import axios from 'axios'
 import _ from 'lodash'
 import { clearLayers, mapSelectedItems } from 'src/map/mapState'
 import {
-  queryIconlist,
-  queryItemlist,
+  queryIconList,
+  queryItemList,
   queryType,
 } from 'src/service/baseRequest'
 import { useAreaStore } from 'src/stores/areaStore'
@@ -40,7 +40,7 @@ export function useItemFilter(emit: {
     typeListReady = axios
       .all([
         // 查询所有物品图标
-        queryIconlist({
+        queryIconList({
           iconIdList: [],
           typeIdList: [],
           current: 0,
@@ -90,13 +90,13 @@ export function useItemFilter(emit: {
 
   // 改变宝箱状态
   function changeChestType() {
-    getItemlist(areaStore.selectedChildArea.id)
+    getItemList(areaStore.selectedChildArea.id)
   }
 
   // 查询类型下属的物品列表
-  async function getItemlist(areaId: number) {
+  async function getItemList(areaId: number) {
     itemLoading.value = true
-    await queryItemlist({
+    await queryItemList({
       typeIdList: [],
       areaIdList: [areaId],
       current: 0,
@@ -230,13 +230,13 @@ export function useItemFilter(emit: {
   }
 
   watch(() => areaStore.selectedChildArea, (val) => {
-    // 首次启动时地区可能早于分类列表就绪，getItemlist 依赖 typeList
+    // 首次启动时地区可能早于分类列表就绪，getItemList 依赖 typeList
     // 初始化 itemList，故等分类列表加载完成后再按地区查询物品
     if (typeListReady) {
-      typeListReady.then(() => getItemlist(val.id))
+      typeListReady.then(() => getItemList(val.id))
     }
     else {
-      getItemlist(val.id)
+      getItemList(val.id)
     }
   })
 
@@ -256,7 +256,7 @@ export function useItemFilter(emit: {
     getItemFold,
     switchItemFold,
     changeChestType,
-    getItemlist,
+    getItemList,
     getItemIcon,
     insertSelectedItem,
     closeAll,

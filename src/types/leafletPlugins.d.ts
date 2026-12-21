@@ -2,7 +2,7 @@ import type * as L from 'leaflet'
 
 /**
  * 运行时挂载到 Leaflet 上的插件类型补充。
- * markercluster 使用仓库内源码副本，subgroup / TileLayer.T 也由插件在运行时注入，
+ * markercluster 使用仓库内源码副本，subGroup / TileLayer.T 也由插件在运行时注入，
  * @types/leaflet 不覆盖这些 API。这里只声明本项目实际用到的形状。
  */
 

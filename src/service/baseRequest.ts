@@ -57,7 +57,7 @@ function queryType(self, data) {
  * @param {number} size 每页大小，默认为10
  * @returns 物品列表信息
  */
-function queryItemlist(data) {
+function queryItemList(data) {
   return defaultRequest(`/item/get/list`, data)
 }
 /**
@@ -68,7 +68,7 @@ function queryItemlist(data) {
  * @param {number} getBeta 获取测试点位,默认为0，不获取，为1时只获取测试点
  * @returns 物品点位id信息
  */
-function queryItemlayerInfolist(data) {
+function queryItemLayerInfoList(data) {
   return defaultRequest(`/marker/get/list_byinfo`, data)
 }
 /**
@@ -76,7 +76,7 @@ function queryItemlayerInfolist(data) {
  * @param {Array} data 物品类型ID列表
  * @returns 物品点位id信息
  */
-function queryItemlayerByid(data) {
+function queryItemLayerById(data) {
   return defaultRequest(`/marker/get/list_byid`, data)
 }
 /**
@@ -85,7 +85,7 @@ function queryItemlayerByid(data) {
  * @param {Array} typeIdList 图标标签分类列表
  * @returns 物品点位图标信息
  */
-function queryIconlist(data) {
+function queryIconList(data) {
   return defaultRequest(`/icon/get/list`, data)
 }
 function clearCache() {
@@ -94,9 +94,9 @@ function clearCache() {
 export {
   clearCache,
   queryArea,
-  queryIconlist,
-  queryItemlayerByid,
-  queryItemlayerInfolist,
-  queryItemlist,
+  queryIconList,
+  queryItemLayerById,
+  queryItemLayerInfoList,
+  queryItemList,
   queryType,
 }

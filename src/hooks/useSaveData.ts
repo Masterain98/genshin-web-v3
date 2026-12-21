@@ -205,7 +205,7 @@ export function useSaveData(emit: {
   }
 
   // 存档更名
-  function editSaveName(savedata: any) {
+  function editSaveName(saveData: any) {
     $q
       .dialog({
         message: '请输入新的存档名称',
@@ -219,7 +219,7 @@ export function useSaveData(emit: {
       .onOk((data) => {
         loading.value = true
         const updateData = {
-          id: savedata.id,
+          id: saveData.id,
           description: data,
         }
         editGiteeGist(updateData)

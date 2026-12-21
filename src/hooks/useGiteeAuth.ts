@@ -145,10 +145,10 @@ export function useGiteeAuth(emit: {
         }
         else {
           createNotify('同步数据中，请稍后', 'ongoing')
-          const savedata = saveData.value.find(
+          const matchedSave = saveData.value.find(
             item => item.id == saveId.value,
           )
-          loadSave(savedata)
+          loadSave(matchedSave)
         }
       })
     }, 300000)

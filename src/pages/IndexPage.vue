@@ -42,18 +42,18 @@ const {
   undergroundShow,
   setIconList,
   getItemIcon,
-  switchLayergroup,
-  refreshLayergroup,
+  switchLayerGroup,
+  refreshLayerGroup,
   markCount,
   popupCallback,
   teleportLayerInit,
   teleportSwitch,
-  loadSavedata,
+  loadSaveData,
   toggleLoading,
   opacitySwitch,
   undergroundOpacitySwitch,
-  initBxGroup,
-  getBxGroup,
+  initChestGroup,
+  getChestGroup,
 } = useMapLayer({ popup, windowRef })
 
 // 非响应式运行时对象
@@ -64,8 +64,8 @@ onMounted(() => {
   urlTarget = createUrlTargetController({
     getPopupDom: () => windowRef.value!,
     getItemIcon: item => getItemIcon(item),
-    onPopupOpen: (e, layergroup) => {
-      openPopup(e, layergroup)
+    onPopupOpen: (e, layerGroup) => {
+      openPopup(e, layerGroup)
     },
     setLoading: (value) => {
       loading.value = value
@@ -75,7 +75,7 @@ onMounted(() => {
   mapLoadConfig().then(() => {
     // 生成地图和点位组 map 对象
     drawMap()
-    initBxGroup()
+    initChestGroup()
     // 点位缓存
     if (localStorage.getItem('marked_layers') == null) {
       localStorage.setItem('marked_layers', JSON.stringify([]))
@@ -120,9 +120,9 @@ watch(() => areaStore.selectedChildArea, (val, oldval) => {
     undergroundShow.value = !!pluginExtraUg
 
     const { redrawMap } = drawMap(area?.code)
-    const bxGroup = getBxGroup()
-    if (redrawMap && bxGroup) {
-      bxGroup.addTo(map.value)
+    const chestGroup = getChestGroup()
+    if (redrawMap && chestGroup) {
+      chestGroup.addTo(map.value)
     }
 
     if (undergroundOpacity.value) {
@@ -134,7 +134,7 @@ watch(() => areaStore.selectedChildArea, (val, oldval) => {
 })
 
 watch(() => mapStore.changeItem, (val) => {
-  switchLayergroup(val!)
+  switchLayerGroup(val!)
 })
 
 watch(() => mapStore.teleportList, () => {
@@ -162,7 +162,7 @@ watch(() => mapStore.teleportList, () => {
     <!-- 物品筛选器 -->
     <ItemSelector
       @callback="setIconList"
-      @refresh="refreshLayergroup"
+      @refresh="refreshLayerGroup"
     />
     <!-- 地图上点位的弹窗 -->
     <div v-show="popupWindowShow" id="popup_window" ref="windowRef">
@@ -208,7 +208,7 @@ watch(() => mapStore.teleportList, () => {
       </div>
     </div>
     <!-- 左上侧各种开关 -->
-    <ExtraBtn @load="loadSavedata" @loading="toggleLoading" />
+    <ExtraBtn @load="loadSaveData" @loading="toggleLoading" />
     <div class="area_components">
       <LevelSwitch :area="areaStore.selectedChildArea || {}" />
     </div>
