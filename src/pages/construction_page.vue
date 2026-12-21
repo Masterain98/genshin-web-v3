@@ -6,7 +6,7 @@ import 'leaflet/dist/leaflet.css'
 
 const router = useRouter()
 
-function to_index() {
+function toIndex() {
   router.push('/index')
 }
 </script>
@@ -20,7 +20,7 @@ function to_index() {
       </div>
       <div class="row justify-center" style="margin-top: 15px">
         <div class="btn">
-          <div class="btn-text" @click="to_index">
+          <div class="btn-text" @click="toIndex">
             试用测试版
           </div>
         </div>
