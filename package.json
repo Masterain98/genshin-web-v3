@@ -40,6 +40,7 @@
     "cross-env": "^7.0.3",
     "dotenv": "^16.3.1",
     "eslint": "^9.39.5",
+    "jiti": "^2.7.0",
     "typescript": "^5.9.3",
     "vite": "^8.4.4",
     "vue-tsc": "3.4.3"

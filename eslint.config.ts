@@ -52,8 +52,9 @@ export default antfu(
     },
   },
   {
-    // Naming gate for code we own. External contracts declared in api/service
-    // modules (snake_case API names, data fields, storage keys) stay untouched.
+    // Project-wide naming gate: variables, functions and parameters use camelCase
+    // (PascalCase allowed for component vars). Third-party fields and storage keys
+    // are data values, not identifiers, and stay out of scope.
     files: ['src/**/*.ts', 'src/**/*.vue'],
     rules: {
       'ts/naming-convention': [
