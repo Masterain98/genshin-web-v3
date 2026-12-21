@@ -13,7 +13,7 @@ import {
 } from 'src/api/easter-egg'
 import { useAreaSelection } from '../composables/useAreaSelection'
 
-const BASE_URL = import.meta.env.BASE_URL
+const baseUrl = import.meta.env.BASE_URL
 
 const {
   areaSelectorShow,
@@ -62,7 +62,7 @@ const {
               :class="`area_${getCssCode(area_selected_top.code)}`"
             />
             <q-img
-              :src="`${BASE_URL}imgs/icons/${getCssCode(
+              :src="`${baseUrl}imgs/icons/${getCssCode(
                 area_selected_top.code,
               )}_off.png`"
               spinner-color="white"
@@ -105,7 +105,7 @@ const {
               <div :class="`active area_${getCssCode(item.code)}`" />
               <q-img
                 class="area_icon"
-                :src="`${BASE_URL}imgs/icons/${getCssCode(item.code)}_off.png`"
+                :src="`${baseUrl}imgs/icons/${getCssCode(item.code)}_off.png`"
                 no-spinner
               />
             </div>
@@ -155,7 +155,7 @@ const {
                 <div :class="`bg area_${getCssCode(item.code)}`" />
                 <q-img
                   class="icon"
-                  :src="`${BASE_URL}imgs/icons/${getCssCode(item.code)}_off.png`"
+                  :src="`${baseUrl}imgs/icons/${getCssCode(item.code)}_off.png`"
                   no-spinner
                 />
               </div>
