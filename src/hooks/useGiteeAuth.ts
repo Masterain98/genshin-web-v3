@@ -3,7 +3,7 @@ import { clientList } from 'src/api/client'
 import { createNotify, getCookies, getStorage, setCookies, setStorage } from 'src/api/common'
 import { toTimestampString } from 'src/api/time'
 import { getGiteeGist, getGiteeToken, refreshGiteeToken } from 'src/service/userRequest'
-import { useCounterStore } from 'src/stores/exampleStore'
+import { useMapStore } from 'src/stores/mapStore'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -14,7 +14,7 @@ export function useGiteeAuth(emit: {
   const $q = useQuasar()
   const route = useRoute()
   const router = useRouter()
-  const mainStore = useCounterStore()
+  const mapStore = useMapStore()
 
   const saveWindow = ref(false)
   const saveId = ref<string | null>(null)
@@ -154,7 +154,7 @@ export function useGiteeAuth(emit: {
     }, 300000)
   }
 
-  watch(() => mainStore.changeMark, (val) => {
+  watch(() => mapStore.changeMark, (val) => {
     saveMarked.value = val
   })
 

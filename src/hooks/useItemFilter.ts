@@ -8,7 +8,8 @@ import {
   queryItemlist,
   queryType,
 } from 'src/service/baseRequest'
-import { useCounterStore } from 'src/stores/exampleStore'
+import { useAreaStore } from 'src/stores/areaStore'
+import { useMapStore } from 'src/stores/mapStore'
 import { onMounted, ref, watch } from 'vue'
 
 /** 物品筛选：分类与图标加载、勾选、计数与已选管理。 */
@@ -16,7 +17,8 @@ export function useItemFilter(emit: {
   (event: 'callback', value: unknown[]): void
   (event: 'refresh'): void
 }) {
-  const mainStore = useCounterStore()
+  const mapStore = useMapStore()
+  const areaStore = useAreaStore()
 
   const selectedItemList = mapSelectedItems
   const iconList = ref<Record<string, any>[]>([])
@@ -88,7 +90,7 @@ export function useItemFilter(emit: {
 
   // 改变宝箱状态
   function changeChestType() {
-    getItemlist(mainStore.selectedChildArea.id)
+    getItemlist(areaStore.selectedChildArea.id)
   }
 
   // 查询类型下属的物品列表
@@ -122,7 +124,7 @@ export function useItemFilter(emit: {
           teleportList.value.push(i)
         }
       }
-      mainStore.teleportList = teleportList.value
+      mapStore.teleportList = teleportList.value
     })
   }
 
@@ -163,21 +165,21 @@ export function useItemFilter(emit: {
       item => item.id == value.id,
     )
     if (index == -1) {
-      value.area = mainStore.selectedChildArea.name
+      value.area = areaStore.selectedChildArea.name
       mapSelectedItems.value.push(value)
-      mainStore.changeItem = {
+      mapStore.changeItem = {
         item: value,
         type: 1,
       }
     }
     else {
-      mainStore.changeItem = {
+      mapStore.changeItem = {
         item: _.cloneDeep(mapSelectedItems.value[index]),
         type: 0,
       }
       mapSelectedItems.value.splice(index, 1)
     }
-    mainStore.selectedItemList = mapSelectedItems.value
+    mapStore.selectedItemList = mapSelectedItems.value
     if (value.typeIdList.includes(10) || value.typeIdList.includes(11)) {
       emit('refresh')
     }
@@ -221,13 +223,13 @@ export function useItemFilter(emit: {
 
   // 计算计数的点位数量，反映到物品选择器上
   function countLayer(item: Record<string, any>) {
-    if (mainStore.layerCount.get(item.id)) {
-      return mainStore.layerCount.get(item.id)
+    if (mapStore.layerCount.get(item.id)) {
+      return mapStore.layerCount.get(item.id)
     }
     return 0
   }
 
-  watch(() => mainStore.selectedChildArea, (val) => {
+  watch(() => areaStore.selectedChildArea, (val) => {
     // 首次启动时地区可能早于分类列表就绪，getItemlist 依赖 typeList
     // 初始化 itemList，故等分类列表加载完成后再按地区查询物品
     if (typeListReady) {

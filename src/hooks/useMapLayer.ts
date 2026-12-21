@@ -13,7 +13,8 @@ import {
   queryItemlayerByid,
   queryItemlayerInfolist,
 } from 'src/service/baseRequest'
-import { useCounterStore } from 'src/stores/exampleStore'
+import { useAreaStore } from 'src/stores/areaStore'
+import { useMapStore } from 'src/stores/mapStore'
 import { ref } from 'vue'
 
 /** 地图点位组的增删、缓存复用、标记着色、计数与显示开关。 */
@@ -22,7 +23,8 @@ export function useMapLayer(options: {
   windowRef: Ref<HTMLElement | null>
 }) {
   const { popup, windowRef } = options
-  const mainStore = useCounterStore()
+  const mapStore = useMapStore()
+  const areaStore = useAreaStore()
 
   const loading = ref(false)
   const iconList = ref<any[]>([])
@@ -32,7 +34,6 @@ export function useMapLayer(options: {
   const undergroundShow = ref(false)
 
   // 非响应式运行时对象
-  let mapTiles: any
   let teleportGroup: any = null
   const teleportMap = new Map<string, any>()
   let bxGroup: any
@@ -120,7 +121,7 @@ export function useMapLayer(options: {
     loading.value = true
     for (const i of mapLayerMap.value?.keys()) {
       if (
-        mainStore.selectedItemList.find(item => item.id == i)
+        mapStore.selectedItemList.find(item => item.id == i)
         != undefined
       ) {
         const layerGroup = mapLayerMap.value?.get(i)
@@ -147,19 +148,19 @@ export function useMapLayer(options: {
         for (const i of res.data.data) {
           for (const j of i.itemList) {
             if (j.count == 1) {
-              if (!mainStore.layerCount.get(j.itemId)) {
-                mainStore.layerCount.set(j.itemId, 1)
+              if (!mapStore.layerCount.get(j.itemId)) {
+                mapStore.layerCount.set(j.itemId, 1)
               }
               else {
-                mainStore.layerCount.set(
+                mapStore.layerCount.set(
                   j.itemId,
-                  mainStore.layerCount.get(j.itemId)! + 1,
+                  mapStore.layerCount.get(j.itemId)! + 1,
                 )
               }
             }
           }
         }
-        const count = JSON.stringify([...mainStore.layerCount])
+        const count = JSON.stringify([...mapStore.layerCount])
         localStorage.setItem('marked_count', count)
       })
     }
@@ -185,26 +186,26 @@ export function useMapLayer(options: {
     // 物品选择器的计数
     if (data[1]) {
       for (const i of data[0].target.options.data.itemList) {
-        if (mainStore.layerCount.get(i.itemId)) {
-          mainStore.layerCount.set(
+        if (mapStore.layerCount.get(i.itemId)) {
+          mapStore.layerCount.set(
             i.itemId,
-            mainStore.layerCount.get(i.itemId)! + i.count,
+            mapStore.layerCount.get(i.itemId)! + i.count,
           )
         }
         else {
-          mainStore.layerCount.set(i.itemId, i.count)
+          mapStore.layerCount.set(i.itemId, i.count)
         }
       }
     }
     else {
       for (const i of data[0].target.options.data.itemList) {
-        mainStore.layerCount.set(
+        mapStore.layerCount.set(
           i.itemId,
-          mainStore.layerCount.get(i.itemId)! - i.count,
+          mapStore.layerCount.get(i.itemId)! - i.count,
         )
       }
     }
-    const count = JSON.stringify([...mainStore.layerCount])
+    const count = JSON.stringify([...mapStore.layerCount])
     localStorage.setItem('marked_count', count)
     // 使用标记功能后，更新此节点的父级聚合点 cluster 信息
     updateClusterByMarker(data[0].target)
@@ -226,13 +227,13 @@ export function useMapLayer(options: {
       map.value?.removeLayer(teleportGroup)
     }
     if (
-      !teleportMap.has(`${mainStore.selectedChildArea.name}`)
+      !teleportMap.has(`${areaStore.selectedChildArea.name}`)
     ) {
       // 若无缓存，则从传送点位列表中找到所有传送点位类，由于传送点位有不同的类型（锚点/秘境），需要为不同的点位类型建立不同的对象
       loading.value = true
       const itemList = []
       const iconItemList: any[] = []
-      for (const i of mainStore.teleportList) {
+      for (const i of mapStore.teleportList) {
         itemList.push(i.id)
         iconItemList.push({
           itemId: i.id,
@@ -280,7 +281,7 @@ export function useMapLayer(options: {
           })
         })
         teleportMap.set(
-          `${mainStore.selectedChildArea.name}`,
+          `${areaStore.selectedChildArea.name}`,
           layerGroup,
         )
         teleportGroup = layerGroup
@@ -291,7 +292,7 @@ export function useMapLayer(options: {
     else {
       map.value?.removeLayer(teleportGroup)
       teleportGroup = teleportMap.get(
-        `${mainStore.selectedChildArea.name}`,
+        `${areaStore.selectedChildArea.name}`,
       )
       map.value?.addLayer(teleportGroup)
     }
@@ -326,7 +327,7 @@ export function useMapLayer(options: {
     localStorage.setItem('marked_layers', JSON.stringify(newData))
     refreshLayergroup()
     localStorage.setItem('marked_count', JSON.stringify([]))
-    mainStore.layerCount = new Map()
+    mapStore.layerCount = new Map()
     markCount()
   }
 
@@ -398,13 +399,6 @@ export function useMapLayer(options: {
     return bxGroup
   }
 
-  // 同步当前底图对象
-  function syncMapTiles() {
-    map.value?.eachLayer((layer) => {
-      mapTiles = layer
-    })
-  }
-
   return {
     loading,
     iconList,
@@ -427,6 +421,5 @@ export function useMapLayer(options: {
     undergroundOpacitySwitch,
     initBxGroup,
     getBxGroup,
-    syncMapTiles,
   }
 }

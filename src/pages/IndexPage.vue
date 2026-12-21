@@ -8,21 +8,23 @@ import { useRoute, useRouter } from 'vue-router'
 import { setStorage } from '../api/common'
 import { mapLoadConfig, mapPluginConfig } from '../api/config'
 import { opIsOfficial } from '../api/operation'
-import ExtraBtn from '../components/extraBtn.vue'
-import ItemSelector from '../components/itemSelector.vue'
-import LevelSwitch from '../components/overlay/levelSwitch.vue'
-import PopupWindow from '../components/popupWindow.vue'
+import ExtraBtn from '../components/ExtraBtn.vue'
+import ItemSelector from '../components/ItemSelector.vue'
+import LevelSwitch from '../components/overlay/LevelSwitch.vue'
+import PopupWindow from '../components/PopupWindow.vue'
 import { useMapLayer } from '../hooks/useMapLayer'
 import { useMapPopup } from '../hooks/useMapPopup'
-import { useCounterStore } from '../stores/exampleStore'
+import { useAreaStore } from '../stores/areaStore'
+import { useMapStore } from '../stores/mapStore'
 
 const AreaSelector = defineAsyncComponent(
-  () => import('../components/areaSelector.vue'),
+  () => import('../components/AreaSelector.vue'),
 )
 
 const route = useRoute()
 const router = useRouter()
-const mainStore = useCounterStore()
+const mapStore = useMapStore()
+const areaStore = useAreaStore()
 const windowRef = ref<HTMLElement | null>(null)
 
 const popup = useMapPopup()
@@ -52,7 +54,6 @@ const {
   undergroundOpacitySwitch,
   initBxGroup,
   getBxGroup,
-  syncMapTiles,
 } = useMapLayer({ popup, windowRef })
 
 // 非响应式运行时对象
@@ -74,8 +75,6 @@ onMounted(() => {
   mapLoadConfig().then(() => {
     // 生成地图和点位组 map 对象
     drawMap()
-    // 获取地图背景所属的对象
-    syncMapTiles()
     initBxGroup()
     // 点位缓存
     if (localStorage.getItem('marked_layers') == null) {
@@ -106,15 +105,15 @@ onMounted(() => {
   }, 300e3)
 })
 
-watch(() => mainStore.selectedArea, (val) => {
+watch(() => areaStore.selectedArea, (val) => {
   sessionStorage.setItem('area', val)
 })
 
-watch(() => mainStore.selectedChildArea, (val, oldval) => {
+watch(() => areaStore.selectedChildArea, (val, oldval) => {
   // 首次启动时 queryArea 可能早于配置接口返回，此时 mapTilesConfig
   // 仍为空，直接 drawMap 会抛错。等配置就绪后再建图，并取最新地区。
   mapLoadConfig().then(() => {
-    const area = mainStore.selectedChildArea || val
+    const area = areaStore.selectedChildArea || val
     const pluginConfig = (mapPluginConfig.value || {})[area?.code]
     const pluginExtra = (pluginConfig as any)?.extra || []
     const pluginExtraUg = pluginExtra.includes('underground')
@@ -126,24 +125,19 @@ watch(() => mainStore.selectedChildArea, (val, oldval) => {
       bxGroup.addTo(map.value)
     }
 
-    if (undergroundShow.value) {
-      syncMapTiles()
-    }
-    else {
-      if (undergroundOpacity.value) {
-        undergroundOpacitySwitch()
-      }
+    if (undergroundOpacity.value) {
+      undergroundOpacitySwitch()
     }
     // 底图就绪后处理 URL 定位参数（内部保证只执行一次）
     urlTarget?.apply()
   })
 })
 
-watch(() => mainStore.changeItem, (val) => {
+watch(() => mapStore.changeItem, (val) => {
   switchLayergroup(val!)
 })
 
-watch(() => mainStore.teleportList, () => {
+watch(() => mapStore.teleportList, () => {
   if (teleportState.value) {
     teleportLayerInit()
   }
@@ -216,7 +210,7 @@ watch(() => mainStore.teleportList, () => {
     <!-- 左上侧各种开关 -->
     <ExtraBtn @load="loadSavedata" @loading="toggleLoading" />
     <div class="area_components">
-      <LevelSwitch :area="mainStore.selectedChildArea || {}" />
+      <LevelSwitch :area="areaStore.selectedChildArea || {}" />
     </div>
     <q-inner-loading :showing="loading" style="z-index: 2000">
       <q-spinner-gears size="50rem" color="primary" />

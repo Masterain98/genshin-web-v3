@@ -72,4 +72,14 @@ export default antfu(
       ],
     },
   },
+  {
+    // Vue single-file components use PascalCase filenames to match component names.
+    files: ['src/**/*.vue'],
+    rules: {
+      'unicorn/filename-case': [
+        'error',
+        { case: 'pascalCase', checkDirectories: false },
+      ],
+    },
+  },
 )

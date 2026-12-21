@@ -326,18 +326,6 @@ function layerMark(layer: TypedMarker, marktype?: string): TypedMarker {
   layer = layer.setIcon(icon) as TypedMarker
   return layer
 }
-/**
- * 为点位着色
- * @param {Array} layer  要着色的点位
- * @returns {object} 着色后的点位
- */
-function layerDye(layer: TypedMarker, type: string): TypedMarker {
-  const icon = L.divIcon(
-    createIconOptions(layer.options.icon.options.iconUrl as string, type),
-  )
-  layer = layer.setIcon(icon) as TypedMarker
-  return layer
-}
 export {
   createIconOptions,
   layergroupRegister,

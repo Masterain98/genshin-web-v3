@@ -2,7 +2,7 @@
 import { openURL } from 'quasar'
 import { useExtraActions } from '../hooks/useExtraActions'
 import { useGiteeAuth } from '../hooks/useGiteeAuth'
-import SaveDialog from './saveDialogs.vue'
+import SaveDialog from './SaveDialogs.vue'
 
 const emit = defineEmits<{
   load: [value: any]
@@ -16,7 +16,7 @@ const {
   checkLogState,
   loadSave,
 } = useGiteeAuth(emit)
-const { isDesk, showUa, showBottomSheet } = useExtraActions({
+const { showUa, showBottomSheet } = useExtraActions({
   isLogged,
   saveMarked,
   checkLogState,

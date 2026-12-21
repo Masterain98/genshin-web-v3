@@ -8,14 +8,14 @@ import {
   editGiteeGist,
   getGiteeGist,
 } from '../service/userRequest'
-import { useCounterStore } from '../stores/exampleStore'
+import { useMapStore } from '../stores/mapStore'
 
 /** 云端存档的查询、保存、冲突解决与读删除。 */
 export function useSaveData(emit: {
   (event: 'load', value: any): void
 }) {
   const $q = useQuasar()
-  const mainStore = useCounterStore()
+  const mapStore = useMapStore()
 
   const saveId = ref<string | null>('')
   const saveData = ref<any[]>([])
@@ -196,7 +196,7 @@ export function useSaveData(emit: {
             localStorage.setItem('_yuanshenmap_save_time', ts)
           }
           querySaves()
-          mainStore.changeMark = false
+          mapStore.changeMark = false
         }
       })
       .catch((error) => {
@@ -267,7 +267,7 @@ export function useSaveData(emit: {
     }
   }
 
-  watch(() => mainStore.changeMark, (val) => {
+  watch(() => mapStore.changeMark, (val) => {
     saveMarked.value = val
   })
 

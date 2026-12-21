@@ -1,11 +1,8 @@
-import type { AreaItem, ChangeItem, ItemRecord } from 'src/api/types'
+import type { ChangeItem, ItemRecord } from 'src/api/types'
 import { defineStore } from 'pinia'
 
-export const useCounterStore = defineStore('main', {
+export const useMapStore = defineStore('map', {
   state: () => ({
-    areaList: [] as AreaItem[],
-    selectedArea: '' as string,
-    selectedChildArea: {} as Partial<AreaItem>,
     changeItem: null as ChangeItem | null,
     selectedItemList: [] as ItemRecord[],
     teleportList: [] as ItemRecord[],

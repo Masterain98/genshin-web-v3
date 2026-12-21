@@ -107,7 +107,6 @@ export function useExtraActions(deps: ExtraActionsDeps) {
   }
 
   return {
-    isDesk,
     showUa,
     showBottomSheet,
   }
