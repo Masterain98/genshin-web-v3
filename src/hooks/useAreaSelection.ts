@@ -7,9 +7,9 @@ import {
   areaSelectedTop,
 } from 'src/api/area'
 import { easterEggKeyBind } from 'src/api/easterEgg'
-import { opNonOfficialMsgShow } from 'src/api/operation'
 import { queryArea } from 'src/service/baseRequest'
 import { useAreaStore } from 'src/stores/areaStore'
+import { opNonOfficialMsgShow } from 'src/utils/operation'
 import { onMounted, ref } from 'vue'
 
 /** 地区与子地区的选择、显隐切换。 */

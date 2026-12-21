@@ -1,15 +1,15 @@
 import type { AreaItem } from 'src/types'
 import _ from 'lodash'
 import { areaMapCode } from 'src/api/area'
-import { mapPluginConfig } from 'src/api/config'
-import { layergroupRegister } from 'src/api/layer'
+import { mapPluginConfig } from 'src/map/config'
+import { layergroupRegister } from 'src/map/layer'
 import {
   addMapOverlay,
   addMapPolygon,
   createMapConfig,
   getMapPluginConfig,
-} from 'src/api/map'
-import { map, mapBounds, mapOptions } from 'src/api/mapObj'
+} from 'src/map/map'
+import { map, mapBounds, mapOptions } from 'src/map/mapObj'
 import { computed, ref, watch } from 'vue'
 
 /** 分层遮罩的配置派生、选择与渲染。 */

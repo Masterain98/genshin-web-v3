@@ -1,8 +1,7 @@
 import type { ItemRecord } from 'src/types'
 import axios from 'axios'
 import _ from 'lodash'
-import { clearLayers, mapSelectedItems } from 'src/api/mapObj'
-import { opNonOfficialMsgShow } from 'src/api/operation'
+import { clearLayers, mapSelectedItems } from 'src/map/mapObj'
 import {
   queryIconlist,
   queryItemlist,
@@ -10,6 +9,7 @@ import {
 } from 'src/service/baseRequest'
 import { useAreaStore } from 'src/stores/areaStore'
 import { useMapStore } from 'src/stores/mapStore'
+import { opNonOfficialMsgShow } from 'src/utils/operation'
 import { onMounted, ref, watch } from 'vue'
 
 /** 物品筛选：分类与图标加载、勾选、计数与已选管理。 */

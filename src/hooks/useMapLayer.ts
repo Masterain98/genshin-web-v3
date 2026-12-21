@@ -1,14 +1,14 @@
 import type { Ref } from 'vue'
 import type { useMapPopup } from './useMapPopup'
 import * as L from 'leaflet'
+import { isMarkedLayer } from 'src/api/marked'
 import {
   layergroupRegister,
   layerMark,
   layerRegister,
   subgroupRegister,
-} from 'src/api/layer'
-import { map, mapLayerMap } from 'src/api/mapObj'
-import { isMarkedLayer } from 'src/api/marked'
+} from 'src/map/layer'
+import { map, mapLayerMap } from 'src/map/mapObj'
 import {
   queryItemlayerByid,
   queryItemlayerInfolist,

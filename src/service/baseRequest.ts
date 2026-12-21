@@ -1,6 +1,6 @@
 import type { Method } from 'axios'
-import { getCookies } from '../api/common'
 import { api } from '../boot/axios'
+import { getCookies } from '../utils/common'
 import { getUserToken } from './userRequest'
 
 const isToyBuild = process.env.TOY_BUILD === 'true'

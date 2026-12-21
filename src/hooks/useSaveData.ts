@@ -1,7 +1,5 @@
 import { useQuasar } from 'quasar'
 import { onMounted, ref, watch } from 'vue'
-import { createNotify } from '../api/common'
-import { fmtTs, toTimestampString, toUnixSeconds } from '../api/time'
 import {
   addGiteeGist,
   deleteGiteeGist,
@@ -9,6 +7,8 @@ import {
   getGiteeGist,
 } from '../service/userRequest'
 import { useMapStore } from '../stores/mapStore'
+import { createNotify } from '../utils/common'
+import { fmtTs, toTimestampString, toUnixSeconds } from '../utils/time'
 
 /** 云端存档的查询、保存、冲突解决与读删除。 */
 export function useSaveData(emit: {

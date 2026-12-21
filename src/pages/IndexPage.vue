@@ -1,21 +1,21 @@
 <!-- 地图主页 -->
 <script setup lang="ts">
-import { drawMap, map, mapDom } from 'src/api/mapObj'
-import { createUrlTargetController } from 'src/api/urlTarget'
+import { drawMap, map, mapDom } from 'src/map/mapObj'
+import { createUrlTargetController } from 'src/map/urlTarget'
 import { isVisitorExpired, questRequest, setUserData } from 'src/service/userRequest'
 import { defineAsyncComponent, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { setStorage } from '../api/common'
-import { mapLoadConfig, mapPluginConfig } from '../api/config'
-import { opIsOfficial } from '../api/operation'
 import ExtraBtn from '../components/ExtraBtn.vue'
 import ItemSelector from '../components/ItemSelector.vue'
 import LevelSwitch from '../components/overlay/LevelSwitch.vue'
 import PopupWindow from '../components/PopupWindow.vue'
 import { useMapLayer } from '../hooks/useMapLayer'
 import { useMapPopup } from '../hooks/useMapPopup'
+import { mapLoadConfig, mapPluginConfig } from '../map/config'
 import { useAreaStore } from '../stores/areaStore'
 import { useMapStore } from '../stores/mapStore'
+import { setStorage } from '../utils/common'
+import { opIsOfficial } from '../utils/operation'
 
 const AreaSelector = defineAsyncComponent(
   () => import('../components/AreaSelector.vue'),

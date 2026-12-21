@@ -1,5 +1,5 @@
 import { onKeyUp } from '@vueuse/core'
-import { createNotify } from 'src/api/common'
+import { createNotify } from 'src/utils/common'
 import { ref } from 'vue'
 
 export const easterEggMode = ref(false)

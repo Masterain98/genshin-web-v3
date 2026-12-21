@@ -10,8 +10,8 @@
 
 import type { ClusterMarker } from 'src/types/leafletPlugins'
 import * as L from 'leaflet'
-import { layergroupRegister, layerMark } from 'src/api/layer'
-import { map, mapLayerMap } from 'src/api/mapObj'
+import { layergroupRegister, layerMark } from 'src/map/layer'
+import { map, mapLayerMap } from 'src/map/mapObj'
 import {
   queryItemlayerByid,
   queryItemlayerInfolist,
