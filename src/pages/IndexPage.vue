@@ -1,6 +1,6 @@
 <!-- 地图主页 -->
 <script setup lang="ts">
-import { createMap, map, mapDom } from 'src/api/mapObj'
+import { drawMap, map, mapDom } from 'src/api/mapObj'
 import { createUrlTargetController } from 'src/api/urlTarget'
 import { isVisitorExpired, questRequest, setUserData } from 'src/service/userRequest'
 import { defineAsyncComponent, onMounted, ref, watch } from 'vue'
@@ -73,7 +73,7 @@ onMounted(() => {
   urlTarget.apply(route.query)
   mapLoadConfig().then(() => {
     // 生成地图和点位组 map 对象
-    createMap()
+    drawMap()
     // 获取地图背景所属的对象
     syncMapTiles()
     initBxGroup()
@@ -112,7 +112,7 @@ watch(() => mainStore.selectedArea, (val) => {
 
 watch(() => mainStore.selectedChildArea, (val, oldval) => {
   // 首次启动时 queryArea 可能早于配置接口返回，此时 mapTilesConfig
-  // 仍为空，直接 createMap 会抛错。等配置就绪后再建图，并取最新地区。
+  // 仍为空，直接 drawMap 会抛错。等配置就绪后再建图，并取最新地区。
   mapLoadConfig().then(() => {
     const area = mainStore.selectedChildArea || val
     const pluginConfig = (mapPluginConfig.value || {})[area?.code]
@@ -120,7 +120,7 @@ watch(() => mainStore.selectedChildArea, (val, oldval) => {
     const pluginExtraUg = pluginExtra.includes('underground')
     undergroundShow.value = !!pluginExtraUg
 
-    const { redrawMap } = createMap(area?.code)
+    const { redrawMap } = drawMap(area?.code)
     const bxGroup = getBxGroup()
     if (redrawMap && bxGroup) {
       bxGroup.addTo(map.value)

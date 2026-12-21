@@ -173,7 +173,7 @@ function createMapTiles(areaConfigCode = '') {
   }
 }
 
-function buildMap(settings = {}, tiles) {
+function createMap(settings = {}, tiles) {
   const map = L.map(mapDom.value, settings).addLayer(tiles)
 
   L.control
@@ -205,7 +205,7 @@ function addMapPolygon(polygon = [], opts = {}) {
 export {
   addMapOverlay,
   addMapPolygon,
-  buildMap,
+  createMap,
   createMapConfig,
   createMapLayer,
   createMapTiles,

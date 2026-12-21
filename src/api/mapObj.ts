@@ -1,6 +1,6 @@
 import type { ItemRecord, MapOptions } from './types'
 import { ref } from 'vue'
-import { buildMap, createMapTiles } from './map'
+import { createMap, createMapTiles } from './map'
 
 export const map = ref(null)
 
@@ -15,7 +15,7 @@ export const mapBounds = ref([
   [0, 0],
 ])
 
-export function createMap(areaCode = '提瓦特-base0') {
+export function drawMap(areaCode = '提瓦特-base0') {
   const mapConfig = createMapTiles(areaCode)
   // 配置尚未加载完成时 createMapTiles 返回 undefined，此时不能继续解引用，
   // 否则会抛 "Cannot read properties of undefined (reading 'tiles')" 中断初始化。
@@ -47,7 +47,7 @@ export function createMap(areaCode = '提瓦特-base0') {
     // 不同底图，需要重绘地图
     clearLayers()
     removeMap()
-    const { map: mapObj, tiles: tilesObj } = buildMap(mapSettings, tiles)
+    const { map: mapObj, tiles: tilesObj } = createMap(mapSettings, tiles)
     mapTiles.value = tilesObj
     map.value = mapObj
     mapBounds.value = mapMaxBounds
