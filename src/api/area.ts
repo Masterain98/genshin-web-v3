@@ -1,8 +1,8 @@
 import type { AreaItem } from 'src/types'
 import _ from 'lodash'
+import { easterEggMode } from 'src/hooks/useEasterEgg'
 import { mapWebConfig } from 'src/map/config'
 import { computed, ref } from 'vue'
-import { easterEggMode } from './easterEgg'
 
 export const areaSelectorDom = ref(null)
 

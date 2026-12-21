@@ -2,6 +2,7 @@ import { onKeyUp } from '@vueuse/core'
 import { createNotify } from 'src/utils/common'
 import { ref } from 'vue'
 
+/** 彩蛋状态在模块级共享，area 的派生计算与选择器组件都要读取。 */
 export const easterEggMode = ref(false)
 export const easterEggSequence = ref([])
 export const easterEggMotionClass = ref([])
@@ -68,11 +69,12 @@ const easterEggOffSeq = [
 const easterEggOffSeqLen = easterEggOffSeq.length
 const easterEggOffSeqStr = easterEggOffSeq.join('|')
 
-export function easterEggMotionHandler() {
+function easterEggMotionHandler() {
   easterEggMotionClass.value = []
 }
 
-export function easterEggKeyBind() {
+/** 绑定秘笈按键监听，需在组件 setup 中调用。 */
+export function useEasterEgg() {
   onKeyUp(true, (e) => {
     easterEggMotionDom.value.removeEventListener(
       'animationend',
@@ -123,4 +125,11 @@ export function easterEggKeyBind() {
       easterEggSequence.value = []
     }
   })
+
+  return {
+    easterEggMode,
+    easterEggSequence,
+    easterEggMotionClass,
+    easterEggMotionDom,
+  }
 }

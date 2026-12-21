@@ -6,7 +6,7 @@ import {
   areaSelectedChild,
   areaSelectedTop,
 } from 'src/api/area'
-import { easterEggKeyBind } from 'src/api/easterEgg'
+import { useEasterEgg } from 'src/hooks/useEasterEgg'
 import { queryArea } from 'src/service/baseRequest'
 import { useAreaStore } from 'src/stores/areaStore'
 import { showNonOfficialMsg } from 'src/utils/clientEnv'
@@ -20,7 +20,7 @@ export function useAreaSelection() {
   const childAreaShow = ref(true)
   const childAreaHide = ref(false)
 
-  easterEggKeyBind()
+  useEasterEgg()
 
   onMounted(() => {
     // 查询地区信息

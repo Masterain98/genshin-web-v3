@@ -10,7 +10,7 @@ import {
 import {
   easterEggMotionClass,
   easterEggMotionDom,
-} from 'src/api/easterEgg'
+} from 'src/hooks/useEasterEgg'
 import { useAreaSelection } from '../hooks/useAreaSelection'
 
 const baseUrl = import.meta.env.BASE_URL
