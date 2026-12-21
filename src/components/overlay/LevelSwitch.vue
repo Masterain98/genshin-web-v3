@@ -107,6 +107,7 @@ const {
 </template>
 
 <style lang="scss" scoped>
+@use 'sass:math';
 $button-height: 80rem;
 
 .levelSwitch {
@@ -148,7 +149,7 @@ $button-height: 80rem;
   display: inline-block;
   font-size: $badge-line-height;
   line-height: $badge-line-height;
-  border-radius: $badge-size / 2;
+  border-radius: math.div($badge-size, 2);
   padding: $badge-padding;
   min-width: $badge-size;
   margin-left: 5rem;
