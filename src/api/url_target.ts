@@ -271,7 +271,7 @@ export function createUrlTargetController(hooks: UrlTargetHooks = {}) {
    * 应用定位。首次调用传入 query；底图就绪前的重试无需重复传参。
    * 内部保证只真正执行一次。
    */
-  function apply(query) {
+  function apply(query?: unknown) {
     if (query !== undefined)
       pendingQuery = resolveQuery(query)
     if (applied || !pendingQuery)

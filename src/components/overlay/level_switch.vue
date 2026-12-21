@@ -1,4 +1,5 @@
-<script setup>
+<script setup lang="ts">
+import type { AreaItem } from 'src/api/types'
 import _ from 'lodash'
 import { area_map_code } from 'src/api/area'
 import { map_plugin_config } from 'src/api/config'
@@ -10,13 +11,10 @@ import {
   get_map_plugin_config,
 } from 'src/api/map'
 import { map, mapBounds, mapOptions } from 'src/api/map_obj'
-import { computed, defineProps, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
-const props = defineProps({
-  area: {
-    type: Object,
-    default: () => ({}),
-  },
+const props = withDefaults(defineProps<{ area?: Partial<AreaItem> }>(), {
+  area: () => ({}),
 })
 
 const lodashTemplateOptions = {

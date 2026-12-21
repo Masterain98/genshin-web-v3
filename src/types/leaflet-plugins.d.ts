@@ -15,7 +15,7 @@ declare module 'leaflet' {
 
   interface MarkerClusterGroupOptions extends LayerOptions {
     iconUrl?: string
-    maxClusterRadius?: number
+    maxClusterRadius?: number | ((zoom: number) => number)
     [key: string]: unknown
   }
 

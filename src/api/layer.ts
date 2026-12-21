@@ -267,7 +267,7 @@ function layer_register(data: MarkerData, iconurl: string, type = 'off') {
  * @param {string} iconurl 点位图标链接
  * @returns {object} layerGroup对象
  */
-function layergroup_register(gather = true, data: MarkerData[] = [], iconurl: string) {
+function layergroup_register(gather = true, data: MarkerData[] = [], iconurl = '') {
   const layerGroup = L.markerClusterGroup({
     iconUrl: iconurl,
     maxClusterRadius: gather ? 24 : 0,

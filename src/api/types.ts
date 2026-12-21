@@ -47,3 +47,17 @@ export interface ChangeItem {
   item: ItemRecord
   type: number
 }
+
+/** 地图插件配置（webapp.json 的 plugins 段，按地区 code 索引） */
+export interface PluginConfig {
+  overlay?: boolean
+  overlayConfig?: Record<string, any> & {
+    panelIcon?: string
+    panelIconColor?: string
+    overlayMask?: string
+    overlayMaskOnSelected?: boolean
+    overlayMaskOpacity?: number
+  }
+  extra?: string[]
+  [key: string]: any
+}
