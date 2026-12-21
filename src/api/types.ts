@@ -30,3 +30,20 @@ export interface TilesConfig {
 
 /** 当前地图选项（来自 tilesConfig） */
 export interface MapOptions extends TilesConfig {}
+
+/** 物品条目（来自 /item 系列接口，字段以运行时为准） */
+export interface ItemRecord {
+  id: number
+  name: string
+  iconId?: number
+  typeIdList?: number[]
+  count?: number
+  area?: string
+  [key: string]: any
+}
+
+/** 已选项变更标记，供 IndexPage 侦听后同步图层 */
+export interface ChangeItem {
+  item: ItemRecord
+  type: number
+}

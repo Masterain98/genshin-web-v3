@@ -1,4 +1,4 @@
-import type { MapOptions } from './types'
+import type { ItemRecord, MapOptions } from './types'
 import { ref } from 'vue'
 import { create_map, create_map_tiles } from './map'
 
@@ -73,7 +73,7 @@ export function clearLayers() {
 }
 
 /** 已选择的物品 */
-export const mapSelectedItems = ref([])
+export const mapSelectedItems = ref<ItemRecord[]>([])
 
 export function clearSelectedItems() {
   mapSelectedItems.value = []

@@ -1,10 +1,12 @@
 <!-- 物品选择器 -->
-<script>
+<script setup lang="ts">
+import type { ItemRecord } from 'src/api/types'
+import axios from 'axios'
 import _ from 'lodash'
-import { mapStores } from 'pinia'
 import { areaSelectorDom } from 'src/api/area'
 import { clearLayers, mapSelectedItems } from 'src/api/map_obj'
 import { opNonOfficialMsgShow } from 'src/api/operation'
+import { onMounted, ref, watch } from 'vue'
 import {
   query_iconlist,
   query_itemlist,
@@ -12,241 +14,234 @@ import {
 } from '../service/base_request'
 import { useCounterStore } from '../stores/example-store'
 
+const emit = defineEmits<{
+  callback: [value: unknown[]]
+  refresh: []
+}>()
+
 const BASE_URL = import.meta.env.BASE_URL
 
-export default {
-  name: 'ItemSelector',
-  setup() {
-    return {
-      BASE_URL,
-      selected_item_list: mapSelectedItems,
-      areaSelectorDom,
-    }
-  },
-  data() {
-    return {
-      icon_list: [],
-      icon_list_map: new Map(),
-      test: false,
-      selector_type: false,
-      selected_type: 0,
-      type_list: [],
-      type_list_map: new Map(),
-      chest_type: 10,
-      item_loading: false,
-      item_list_map: new Map(),
-      item_list: [],
-      teleport_list: [],
-    }
-  },
-  mounted() {
-    this.item_loading = true
-    this.typeListReady = this.$axios
-      .all([
-        // 查询所有物品图标
-        query_iconlist({
-          iconIdList: [],
-          typeIdList: [],
-          current: 0,
-          size: 9999,
-        }),
-        // 查询所有分类
-        query_type(1, {
-          current: 1,
-          typeIdList: [],
-          size: 9999,
-        }),
-      ])
-      .then(
-        this.$axios.spread((res1, res2) => {
-          this.icon_list = res1.data.data.record
-          this.$emit('callback', this.icon_list)
-          for (const i of res2.data.data.record) {
-            if (i.specialFlag != 1) {
-              this.type_list.push(i)
-              this.type_list_map.set(i.name, {
-                ...i,
-                fold: false,
-              })
-            }
-          }
-          this.item_loading = false
-          this.icon_list_cache()
-        }),
-      )
-    // query_itemlist({
-    //   typeIdList: [],
-    //   areaIdList: [],
-    //   current: 0,
-    //   size: 9909,
-    // }).then((res) => {
-    //   console.log(this.mainStore.area_list);
-    //   console.log(res);
-    // });
-  },
-  methods: {
-    // 切换下拉项的函数
-    get_item_fold(item) {
-      if (this.type_list.length != 0) {
-        return this.type_list_map.get(item.name).fold
-      }
-    },
-    // 切换下拉项的函数
-    switch_item_fold(item) {
-      const fold = this.type_list_map.get(item.name).fold
-      this.type_list_map.get(item.name).fold = !fold
-    },
-    // 改变宝箱状态
-    change_chest_type() {
-      this.get_itemlist(this.mainStore.selected_child_area.id, this.chest_type)
-    },
-    // 查询类型下属的物品列表
-    async get_itemlist(areaid) {
-      this.item_loading = true
-      await query_itemlist({
+const mainStore = useCounterStore()
+
+const selected_item_list = mapSelectedItems
+const icon_list = ref<Record<string, any>[]>([])
+const icon_list_map = ref(new Map<string | number, string>())
+const selector_type = ref(false)
+const selected_type = ref(0)
+const type_list = ref<Record<string, any>[]>([])
+const type_list_map = ref(new Map<string, Record<string, any>>())
+const chest_type = ref(10)
+const item_loading = ref(false)
+const item_list_map = ref(new Map())
+const item_list = ref<Record<string | number, ItemRecord[]>>({})
+const teleport_list = ref<ItemRecord[]>([])
+
+let typeListReady: Promise<unknown> | undefined
+
+onMounted(() => {
+  item_loading.value = true
+  typeListReady = axios
+    .all([
+      // 查询所有物品图标
+      query_iconlist({
+        iconIdList: [],
         typeIdList: [],
-        areaIdList: [areaid],
         current: 0,
         size: 9999,
-        sort: ['sortIndex-'],
-      }).then((res) => {
-        this.teleport_list = []
-        this.item_loading = false
-        for (const i of this.type_list) {
-          if (i.id != 9) {
-            this.item_list[i.id] = []
-          }
-          else {
-            this.item_list[10] = []
-            this.item_list[11] = []
-          }
-        }
-        for (const i of res.data.data.record) {
-          for (const j of i.typeIdList) {
-            if (i.specialFlag != 1) {
-              this.item_list[j]?.push(i)
-            }
-          }
-          if (i.specialFlag == 1) {
-            this.teleport_list.push(i)
+      }),
+      // 查询所有分类
+      query_type(1, {
+        current: 1,
+        typeIdList: [],
+        size: 9999,
+      }),
+    ])
+    .then(
+      axios.spread((res1, res2) => {
+        icon_list.value = res1.data.data.record
+        emit('callback', icon_list.value)
+        for (const i of res2.data.data.record) {
+          if (i.specialFlag != 1) {
+            type_list.value.push(i)
+            type_list_map.value.set(i.name, {
+              ...i,
+              fold: false,
+            })
           }
         }
-        this.mainStore.teleport_list = this.teleport_list
-      })
-    },
-    // 查询物品类型对应的图标
-    get_itemicon(value) {
-      if (!this.icon_list_map.has(value.iconId)) {
-        this.icon_list_map.set(
-          value.iconId,
-          'https://assets.yuanshen.site/icons/-1.png',
-        )
-      }
-      return this.icon_list_map.get(value.iconId)
-    },
-    // 添加物品选项
-    insert_selected_item(value) {
-      // 宝箱的两种属性是互斥的，只能选择其中一种
-      if (value.typeIdList.includes(10)) {
-        const array = []
-        for (const i of mapSelectedItems.value) {
-          if (i.typeIdList.includes(11) == false) {
-            array.push(i)
-          }
-        }
-        mapSelectedItems.value = array
-      }
-      else if (value.typeIdList.includes(11)) {
-        const array = []
-        for (const i of mapSelectedItems.value) {
-          if (i.typeIdList.includes(10) == false) {
-            array.push(i)
-          }
-        }
-        mapSelectedItems.value = array
-      }
-      // 将已选项添加进数组
-      const index = mapSelectedItems.value.findIndex(
-        item => item.id == value.id,
-      )
-      if (index == -1) {
-        value.area = this.mainStore.selected_child_area.name
-        mapSelectedItems.value.push(value)
-        this.mainStore.changeitem = {
-          item: value,
-          type: 1,
-        }
-      }
-      else {
-        this.mainStore.changeitem = {
-          item: _.cloneDeep(mapSelectedItems.value[index]),
-          type: 0,
-        }
-        mapSelectedItems.value.splice(index, 1)
-      }
-      this.mainStore.selected_item_list = mapSelectedItems.value
-      if (value.typeIdList.includes(10) || value.typeIdList.includes(11)) {
-        this.$emit('refresh')
-      }
-      opNonOfficialMsgShow()
-    },
-    // 清除所有已选项
-    closeall() {
-      mapSelectedItems.value = []
-      clearLayers()
-      opNonOfficialMsgShow()
-    },
-    // 图片路径映射表
-    icon_list_cache() {
-      this.icon_list.forEach(({ id, url }) => {
-        this.icon_list_map.set(id, url)
-      })
-    },
-    // 图片加载异常处理
-    handle_item_icon_error(value) {
-      this.icon_list_map.set(
-        value.iconId,
-        'https://assets.yuanshen.site/icons/-1.png',
-      )
-    },
-    // 隐藏无可选性的分类
-    check_item_length(item) {
-      if (item.id != 9) {
-        if (
-          this.item_list[item.id] == undefined
-          || this.item_list[item.id].length == 0
-        ) {
-          return false
-        }
-      }
-      return true
-    },
-    // 计算计数的点位数量，反映到物品选择器上
-    count_layer(item) {
-      if (this.mainStore.layer_count.get(item.id)) {
-        return this.mainStore.layer_count.get(item.id)
-      }
-      return 0
-    },
-  },
-  computed: {
-    // 请参考pinia不使用组合式api的用法的说明文档
-    // https://pinia.web3doc.top/cookbook/options-api.html
-    ...mapStores(useCounterStore),
-  },
-  watch: {
-    'mainStore.selected_child_area': function (val, oldval) {
-      // 首次启动时地区可能早于分类列表就绪，get_itemlist 依赖 type_list
-      // 初始化 item_list，故等分类列表加载完成后再按地区查询物品
-      if (this.typeListReady) {
-        this.typeListReady.then(() => this.get_itemlist(val.id))
-      }
-      else {
-        this.get_itemlist(val.id)
-      }
-    },
-  },
+        item_loading.value = false
+        icon_list_cache()
+      }),
+    )
+})
+
+// 切换下拉项的函数
+function get_item_fold(item: Record<string, any>) {
+  if (type_list.value.length != 0) {
+    return type_list_map.value.get(item.name)?.fold
+  }
 }
+
+// 切换下拉项的函数
+function switch_item_fold(item: Record<string, any>) {
+  const fold = type_list_map.value.get(item.name)?.fold
+  const entry = type_list_map.value.get(item.name)
+  if (entry) {
+    entry.fold = !fold
+  }
+}
+
+// 改变宝箱状态
+function change_chest_type() {
+  get_itemlist(mainStore.selected_child_area.id)
+}
+
+// 查询类型下属的物品列表
+async function get_itemlist(areaid: number) {
+  item_loading.value = true
+  await query_itemlist({
+    typeIdList: [],
+    areaIdList: [areaid],
+    current: 0,
+    size: 9999,
+    sort: ['sortIndex-'],
+  }).then((res) => {
+    teleport_list.value = []
+    item_loading.value = false
+    for (const i of type_list.value) {
+      if (i.id != 9) {
+        item_list.value[i.id] = []
+      }
+      else {
+        item_list.value[10] = []
+        item_list.value[11] = []
+      }
+    }
+    for (const i of res.data.data.record) {
+      for (const j of i.typeIdList) {
+        if (i.specialFlag != 1) {
+          item_list.value[j]?.push(i)
+        }
+      }
+      if (i.specialFlag == 1) {
+        teleport_list.value.push(i)
+      }
+    }
+    mainStore.teleport_list = teleport_list.value
+  })
+}
+
+// 查询物品类型对应的图标
+function get_itemicon(value: Record<string, any>) {
+  if (!icon_list_map.value.has(value.iconId)) {
+    icon_list_map.value.set(
+      value.iconId,
+      'https://assets.yuanshen.site/icons/-1.png',
+    )
+  }
+  return icon_list_map.value.get(value.iconId)
+}
+
+// 添加物品选项
+function insert_selected_item(value: ItemRecord) {
+  // 宝箱的两种属性是互斥的，只能选择其中一种
+  if (value.typeIdList.includes(10)) {
+    const array = []
+    for (const i of mapSelectedItems.value) {
+      if (i.typeIdList.includes(11) == false) {
+        array.push(i)
+      }
+    }
+    mapSelectedItems.value = array
+  }
+  else if (value.typeIdList.includes(11)) {
+    const array = []
+    for (const i of mapSelectedItems.value) {
+      if (i.typeIdList.includes(10) == false) {
+        array.push(i)
+      }
+    }
+    mapSelectedItems.value = array
+  }
+  // 将已选项添加进数组
+  const index = mapSelectedItems.value.findIndex(
+    item => item.id == value.id,
+  )
+  if (index == -1) {
+    value.area = mainStore.selected_child_area.name
+    mapSelectedItems.value.push(value)
+    mainStore.changeitem = {
+      item: value,
+      type: 1,
+    }
+  }
+  else {
+    mainStore.changeitem = {
+      item: _.cloneDeep(mapSelectedItems.value[index]),
+      type: 0,
+    }
+    mapSelectedItems.value.splice(index, 1)
+  }
+  mainStore.selected_item_list = mapSelectedItems.value
+  if (value.typeIdList.includes(10) || value.typeIdList.includes(11)) {
+    emit('refresh')
+  }
+  opNonOfficialMsgShow()
+}
+
+// 清除所有已选项
+function closeall() {
+  mapSelectedItems.value = []
+  clearLayers()
+  opNonOfficialMsgShow()
+}
+
+// 图片路径映射表
+function icon_list_cache() {
+  icon_list.value.forEach(({ id, url }) => {
+    icon_list_map.value.set(id, url)
+  })
+}
+
+// 图片加载异常处理
+function handle_item_icon_error(value: Record<string, any>) {
+  icon_list_map.value.set(
+    value.iconId,
+    'https://assets.yuanshen.site/icons/-1.png',
+  )
+}
+
+// 隐藏无可选性的分类
+function check_item_length(item: Record<string, any>) {
+  if (item.id != 9) {
+    if (
+      item_list.value[item.id] == undefined
+      || item_list.value[item.id].length == 0
+    ) {
+      return false
+    }
+  }
+  return true
+}
+
+// 计算计数的点位数量，反映到物品选择器上
+function count_layer(item: Record<string, any>) {
+  if (mainStore.layer_count.get(item.id)) {
+    return mainStore.layer_count.get(item.id)
+  }
+  return 0
+}
+
+watch(() => mainStore.selected_child_area, (val) => {
+  // 首次启动时地区可能早于分类列表就绪，get_itemlist 依赖 type_list
+  // 初始化 item_list，故等分类列表加载完成后再按地区查询物品
+  if (typeListReady) {
+    typeListReady.then(() => get_itemlist(val.id))
+  }
+  else {
+    get_itemlist(val.id)
+  }
+})
 </script>
 
 <template>

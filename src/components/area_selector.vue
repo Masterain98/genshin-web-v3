@@ -1,132 +1,100 @@
 <!-- 地区选择器 -->
-<script>
-import { mapStores } from 'pinia'
-import { openURL } from 'quasar'
+<script setup lang="ts">
+import type { AreaItem } from 'src/api/types'
 import {
   area_first_child,
   area_first_top,
-  area_group,
   area_list,
   area_list_child,
-  area_list_child_full,
   area_list_top,
-  area_list_top_full,
   area_selected_child,
   area_selected_top,
   areaSelectorDom,
 } from 'src/api/area'
 import {
   easterEggKeyBind,
-  easterEggMode,
   easterEggMotionClass,
   easterEggMotionDom,
 } from 'src/api/easter-egg'
 import { opNonOfficialMsgShow } from 'src/api/operation'
+import { onMounted, ref } from 'vue'
 import { query_area } from '../service/base_request'
 import { useCounterStore } from '../stores/example-store'
 
 const BASE_URL = import.meta.env.BASE_URL
 
-export default {
-  name: 'AreaSelector',
-  setup() {
-    easterEggKeyBind()
+const mainStore = useCounterStore()
 
-    return {
-      BASE_URL,
-      easterEggMode,
-      easterEggMotionClass,
-      easterEggMotionDom,
+const area_selector_show = ref(false)
+const child_area_show = ref(true)
+const child_area_hide = ref(false)
 
-      areaSelectorDom,
+easterEggKeyBind()
 
-      area_selected_top,
-      area_selected_child,
-      area_list,
-      area_group,
-      area_list_top,
-      area_list_top_full,
-      area_first_top,
-      area_list_child,
-      area_list_child_full,
-      area_first_child,
-    }
-  },
-  data() {
-    return {
-      area_selector_show: false,
-      child_area_show: true,
-      child_area_hide: false,
-    }
-  },
-  mounted() {
-    // 查询地区信息
-    query_area({
-      isTraverse: true,
-      parentId: -1,
-    }).then((res) => {
-      this.area_list = res.data.data || []
-      this.mainStore.area_list = this.area_list
-      this.area_selected_top = this.area_first_top
-      this.change_area(this.area_selected_top)
-      this.area_selector_show = true
-    })
-  },
-  methods: {
-    openURL,
-    // 切换地区选择器的显隐
-    switch_area_show() {
-      this.area_selector_show = !this.area_selector_show
-      this.child_area_show = false
-      this.child_area_hide = false
-      opNonOfficialMsgShow()
-    },
-    // 切换主地区的触发事件
-    change_area(area, autoCloseChild = false) {
-      let resetChild = true
-      if (
-        this.area_selected_child?.code
-        && this.area_selected_top.code === area.code
-      ) {
-        resetChild = false
-      }
-      this.area_selected_top = area
-      this.mainStore.selected_area = area.name
-      if (resetChild) {
-        this.area_selected_child = this.area_first_child
-        this.mainStore.selected_child_area = this.area_first_child
-      }
-      this.child_area_show = true
-      this.child_area_hide = false
+onMounted(() => {
+  // 查询地区信息
+  query_area({
+    isTraverse: true,
+    parentId: -1,
+  }).then((res) => {
+    area_list.value = res.data.data || []
+    mainStore.area_list = area_list.value
+    area_selected_top.value = area_first_top.value
+    change_area(area_selected_top.value)
+    area_selector_show.value = true
+  })
+})
 
-      if (autoCloseChild && !resetChild) {
-        this.switch_area_show()
-      }
+// 切换地区选择器的显隐
+function switch_area_show() {
+  area_selector_show.value = !area_selector_show.value
+  child_area_show.value = false
+  child_area_hide.value = false
+  opNonOfficialMsgShow()
+}
 
-      opNonOfficialMsgShow()
-    },
-    // 切换子地区的触发事件
-    change_child_area(area) {
-      this.area_selected_child = area
-      this.mainStore.selected_child_area = area
-      this.area_selector_show = false
-      opNonOfficialMsgShow()
-    },
-    // 子地区的显示隐藏
-    check_child_area(e) {
-      this.child_area_show = e
-      this.child_area_hide = !e
-    },
-    get_css_code(code = '') {
-      code = code || ''
-      return code.replace(/:/gu, '_')
-    },
-  },
-  computed: {
-    // 请参考pinia不使用组合式api的用法的说明文档
-    // https://pinia.web3doc.top/cookbook/options-api.html
-    ...mapStores(useCounterStore),
-  },
+// 切换主地区的触发事件
+function change_area(area: Partial<AreaItem>, autoCloseChild = false) {
+  let resetChild = true
+  if (
+    area_selected_child.value?.code
+    && area_selected_top.value.code === area.code
+  ) {
+    resetChild = false
+  }
+  area_selected_top.value = area
+  mainStore.selected_area = area.name
+  if (resetChild) {
+    area_selected_child.value = area_first_child.value
+    mainStore.selected_child_area = area_first_child.value
+  }
+  child_area_show.value = true
+  child_area_hide.value = false
+
+  if (autoCloseChild && !resetChild) {
+    switch_area_show()
+  }
+
+  opNonOfficialMsgShow()
+}
+
+// 切换子地区的触发事件
+function change_child_area(area: Partial<AreaItem>) {
+  area_selected_child.value = area
+  mainStore.selected_child_area = area
+  area_selector_show.value = false
+  opNonOfficialMsgShow()
+}
+
+// 子地区的显示隐藏
+function check_child_area(e: boolean) {
+  child_area_show.value = e
+  child_area_hide.value = !e
+}
+
+function get_css_code(code = '') {
+  code = code || ''
+  return code.replace(/:/gu, '_')
 }
 </script>
 
