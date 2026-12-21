@@ -1,21 +1,17 @@
 <!-- 地图主页 -->
 <script setup lang="ts">
-import { drawMap, map, mapDom } from 'src/map/mapState'
-import { createUrlTargetController } from 'src/map/urlTarget'
-import { isVisitorExpired, questRequest, setUserData } from 'src/service/userRequest'
-import { defineAsyncComponent, onMounted, ref, watch } from 'vue'
+import { mapDom } from 'src/map/mapState'
+import { defineAsyncComponent, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ExtraBtn from '../components/ExtraBtn.vue'
 import ItemSelector from '../components/ItemSelector.vue'
 import LevelSwitch from '../components/LevelSwitch.vue'
 import PopupWindow from '../components/PopupWindow.vue'
+import { useMapBootstrap } from '../hooks/useMapBootstrap'
 import { useMapLayer } from '../hooks/useMapLayer'
 import { useMapPopup } from '../hooks/useMapPopup'
-import { mapLoadConfig, mapPluginConfig } from '../map/config'
 import { useAreaStore } from '../stores/areaStore'
-import { useMapStore } from '../stores/mapStore'
 import { isOfficialClient } from '../utils/clientEnv'
-import { setStorage } from '../utils/common'
 
 const AreaSelector = defineAsyncComponent(
   () => import('../components/AreaSelector.vue'),
@@ -23,7 +19,6 @@ const AreaSelector = defineAsyncComponent(
 
 const route = useRoute()
 const router = useRouter()
-const mapStore = useMapStore()
 const areaStore = useAreaStore()
 const windowRef = ref<HTMLElement | null>(null)
 
@@ -31,9 +26,9 @@ const popup = useMapPopup()
 const {
   popupWindowShow,
   handleLayer,
-  openPopup,
   closePopup,
 } = popup
+const mapLayer = useMapLayer({ popup, windowRef })
 const {
   loading,
   teleportState,
@@ -41,106 +36,21 @@ const {
   undergroundOpacity,
   undergroundShow,
   setIconList,
-  getItemIcon,
-  switchLayerGroup,
   refreshLayerGroup,
-  markCount,
   popupCallback,
-  teleportLayerInit,
   teleportSwitch,
   loadSaveData,
   toggleLoading,
   opacitySwitch,
   undergroundOpacitySwitch,
-  initChestGroup,
-  getChestGroup,
-} = useMapLayer({ popup, windowRef })
+} = mapLayer
 
-// 非响应式运行时对象
-let urlTarget: ReturnType<typeof createUrlTargetController> | undefined
-
-onMounted(() => {
-  // 在 router.push("/") 清掉 query 之前把参数交给定位控制器
-  urlTarget = createUrlTargetController({
-    getPopupDom: () => windowRef.value!,
-    getItemIcon: item => getItemIcon(item),
-    onPopupOpen: (e, layerGroup) => {
-      openPopup(e, layerGroup)
-    },
-    setLoading: (value) => {
-      loading.value = value
-    },
-  })
-  urlTarget.apply(route.query)
-  mapLoadConfig().then(() => {
-    // 生成地图和点位组 map 对象
-    drawMap()
-    initChestGroup()
-    // 点位缓存
-    if (localStorage.getItem('marked_layers') == null) {
-      localStorage.setItem('marked_layers', JSON.stringify([]))
-    }
-    if (localStorage.getItem('marked_timelayers') == null) {
-      localStorage.setItem('marked_timelayers', JSON.stringify({}))
-    }
-    if (localStorage.getItem('marked_count') == null) {
-      localStorage.setItem('marked_count', JSON.stringify([]))
-    }
-    // 回调时，记录用户的 code
-    if (route.query.code != undefined) {
-      setStorage('_gitee_usercode', route.query.code)
-      router.push('/')
-    }
-    opacitySwitch()
-    markCount()
-  })
-
-  setInterval(() => {
-    if (isVisitorExpired()) {
-      questRequest().then((res) => {
-        const response = res as { data?: any } | undefined
-        setUserData(response?.data || {})
-      })
-    }
-  }, 300e3)
-})
-
-watch(() => areaStore.selectedArea, (val) => {
-  sessionStorage.setItem('area', val)
-})
-
-watch(() => areaStore.selectedChildArea, (val, oldval) => {
-  // 首次启动时 queryArea 可能早于配置接口返回，此时 mapTilesConfig
-  // 仍为空，直接 drawMap 会抛错。等配置就绪后再建图，并取最新地区。
-  mapLoadConfig().then(() => {
-    const area = areaStore.selectedChildArea || val
-    const pluginConfig = (mapPluginConfig.value || {})[area?.code]
-    const pluginExtra = (pluginConfig as any)?.extra || []
-    const pluginExtraUg = pluginExtra.includes('underground')
-    undergroundShow.value = !!pluginExtraUg
-
-    const { redrawMap } = drawMap(area?.code)
-    const chestGroup = getChestGroup()
-    if (redrawMap && chestGroup) {
-      chestGroup.addTo(map.value)
-    }
-
-    if (undergroundOpacity.value) {
-      undergroundOpacitySwitch()
-    }
-    // 底图就绪后处理 URL 定位参数（内部保证只执行一次）
-    urlTarget?.apply()
-  })
-})
-
-watch(() => mapStore.changeItem, (val) => {
-  switchLayerGroup(val!)
-})
-
-watch(() => mapStore.teleportList, () => {
-  if (teleportState.value) {
-    teleportLayerInit()
-  }
+useMapBootstrap({
+  mapLayer,
+  popup,
+  windowRef,
+  route,
+  router,
 })
 </script>
 
