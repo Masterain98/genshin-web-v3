@@ -1,4 +1,4 @@
-import type { ItemRecord, MapOptions } from './types'
+import type { ItemRecord, MapOptions } from 'src/types'
 import { ref } from 'vue'
 import { createMap, createMapTiles } from './map'
 

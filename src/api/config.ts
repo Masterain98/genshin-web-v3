@@ -1,4 +1,4 @@
-import type { PluginConfig, TilesConfig, WebMapConfig } from './types'
+import type { PluginConfig, TilesConfig, WebMapConfig } from 'src/types'
 import { fetchConfig } from 'src/service/configRequest'
 import { ref } from 'vue'
 

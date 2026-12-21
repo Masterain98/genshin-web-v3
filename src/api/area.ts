@@ -1,4 +1,4 @@
-import type { AreaItem } from './types'
+import type { AreaItem } from 'src/types'
 import _ from 'lodash'
 import { mapWebConfig } from 'src/api/config'
 import { computed, ref } from 'vue'

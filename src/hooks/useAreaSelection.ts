@@ -1,4 +1,4 @@
-import type { AreaItem } from 'src/api/types'
+import type { AreaItem } from 'src/types'
 import {
   areaFirstChild,
   areaFirstTop,

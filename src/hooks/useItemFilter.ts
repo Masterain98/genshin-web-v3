@@ -1,4 +1,4 @@
-import type { ItemRecord } from 'src/api/types'
+import type { ItemRecord } from 'src/types'
 import axios from 'axios'
 import _ from 'lodash'
 import { clearLayers, mapSelectedItems } from 'src/api/mapObj'

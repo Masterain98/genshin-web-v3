@@ -1,4 +1,4 @@
-import type { ChangeItem, ItemRecord } from 'src/api/types'
+import type { ChangeItem, ItemRecord } from 'src/types'
 import { defineStore } from 'pinia'
 
 interface MapState {

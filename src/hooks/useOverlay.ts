@@ -1,4 +1,4 @@
-import type { AreaItem } from 'src/api/types'
+import type { AreaItem } from 'src/types'
 import _ from 'lodash'
 import { areaMapCode } from 'src/api/area'
 import { mapPluginConfig } from 'src/api/config'
