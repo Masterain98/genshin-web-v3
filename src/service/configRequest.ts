@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-function fetch_config() {
+function fetchConfig() {
   const url = !import.meta.env.DEV
     ? `https://assets.yuanshen.site/webapp.json?r=${Math.random()}`
     : `https://assets.yuanshen.site/webapp-preview.json?r=${Math.random()}`
@@ -10,4 +10,4 @@ function fetch_config() {
     .catch(() => ({}))
 }
 
-export { fetch_config }
+export { fetchConfig }

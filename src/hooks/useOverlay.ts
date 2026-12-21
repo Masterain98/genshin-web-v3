@@ -1,15 +1,15 @@
 import type { AreaItem } from 'src/api/types'
 import _ from 'lodash'
-import { area_map_code } from 'src/api/area'
-import { map_plugin_config } from 'src/api/config'
-import { layergroup_register } from 'src/api/layer'
+import { areaMapCode } from 'src/api/area'
+import { mapPluginConfig } from 'src/api/config'
+import { layergroupRegister } from 'src/api/layer'
 import {
-  add_map_overlay,
-  add_map_polygon,
-  create_map_config,
-  get_map_plugin_config,
+  addMapOverlay,
+  addMapPolygon,
+  createMapConfig,
+  getMapPluginConfig,
 } from 'src/api/map'
-import { map, mapBounds, mapOptions } from 'src/api/map_obj'
+import { map, mapBounds, mapOptions } from 'src/api/mapObj'
 import { computed, ref, watch } from 'vue'
 
 /** 分层遮罩的配置派生、选择与渲染。 */
@@ -22,7 +22,7 @@ export function useOverlay(getArea: () => Partial<AreaItem>) {
 
   const overlayConfig = computed(() => {
     const areaCode = area.value.code || ''
-    const config = get_map_plugin_config(areaCode)
+    const config = getMapPluginConfig(areaCode)
     return config
   })
 
@@ -62,18 +62,18 @@ export function useOverlay(getArea: () => Partial<AreaItem>) {
   const overlayBaseConfig = computed(() => {
     const overlayConfigList = []
 
-    for (const configAreaCode in map_plugin_config.value) {
+    for (const configAreaCode in mapPluginConfig.value) {
       const overlayList = []
 
-      const { tiles_config: tilesConfig } = create_map_config(configAreaCode)
+      const { tilesConfig } = createMapConfig(configAreaCode)
       const configTilesCode = tilesConfig.code || ''
       // 如果底图不一致则不添加数据
       if (configTilesCode !== overlayCode.value) {
         continue
       }
 
-      const configAreaData = area_map_code.value[configAreaCode] || {}
-      const configPluginConfig = get_map_plugin_config(configAreaCode)
+      const configAreaData = areaMapCode.value[configAreaCode] || {}
+      const configPluginConfig = getMapPluginConfig(configAreaCode)
       const configOverlay = Boolean(configPluginConfig.overlay)
       const configOptions = configOverlay
         ? configPluginConfig?.overlayConfig || {}
@@ -330,9 +330,9 @@ export function useOverlay(getArea: () => Partial<AreaItem>) {
     return overlayInitDataMap
   })
 
-  const overlayLayerHandle = ref(layergroup_register())
-  const tileLayerHandle = ref(layergroup_register())
-  const maskLayerHandle = ref(layergroup_register())
+  const overlayLayerHandle = ref(layergroupRegister())
+  const tileLayerHandle = ref(layergroupRegister())
+  const maskLayerHandle = ref(layergroupRegister())
 
   function overlayInit() {
     overlayAreaTab.value = area.value?.code || ''
@@ -381,7 +381,7 @@ export function useOverlay(getArea: () => Partial<AreaItem>) {
 
             if (overlayLayerUrl && overlayLayerBounds) {
               if (overlayLayerRole === 'tile') {
-                const imageData = add_map_overlay(
+                const imageData = addMapOverlay(
                   overlayLayerUrl,
                   overlayLayerBounds,
                   { zIndex: 100 },
@@ -389,7 +389,7 @@ export function useOverlay(getArea: () => Partial<AreaItem>) {
                 imageChunks.tile.push(imageData)
               }
               else {
-                const imageData = add_map_overlay(
+                const imageData = addMapOverlay(
                   overlayLayerUrl,
                   overlayLayerBounds,
                   { zIndex: 300 },
@@ -407,7 +407,7 @@ export function useOverlay(getArea: () => Partial<AreaItem>) {
       tileLayerHandle.value?.addLayer(tile)
     }
 
-    const maskLayer = add_map_polygon(
+    const maskLayer = addMapPolygon(
       [
         [
           [mapBounds.value[0][0], mapBounds.value[0][1]],

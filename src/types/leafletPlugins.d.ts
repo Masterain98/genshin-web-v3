@@ -8,7 +8,7 @@ import type * as L from 'leaflet'
 
 declare module 'leaflet' {
   interface MarkerOptions {
-    /** 点位绑定的业务数据，由 layer_register 注入 */
+    /** 点位绑定的业务数据，由 layerRegister 注入 */
     data?: { id: number | string, position?: string, [key: string]: unknown }
     [key: string]: unknown
   }

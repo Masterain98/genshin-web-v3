@@ -1,14 +1,14 @@
 import type { ItemRecord } from 'src/api/types'
 import axios from 'axios'
 import _ from 'lodash'
-import { clearLayers, mapSelectedItems } from 'src/api/map_obj'
+import { clearLayers, mapSelectedItems } from 'src/api/mapObj'
 import { opNonOfficialMsgShow } from 'src/api/operation'
 import {
-  query_iconlist,
-  query_itemlist,
-  query_type,
-} from 'src/service/base_request'
-import { useCounterStore } from 'src/stores/example-store'
+  queryIconlist,
+  queryItemlist,
+  queryType,
+} from 'src/service/baseRequest'
+import { useCounterStore } from 'src/stores/exampleStore'
 import { onMounted, ref, watch } from 'vue'
 
 /** 物品筛选：分类与图标加载、勾选、计数与已选管理。 */
@@ -38,14 +38,14 @@ export function useItemFilter(emit: {
     typeListReady = axios
       .all([
         // 查询所有物品图标
-        query_iconlist({
+        queryIconlist({
           iconIdList: [],
           typeIdList: [],
           current: 0,
           size: 9999,
         }),
         // 查询所有分类
-        query_type(1, {
+        queryType(1, {
           current: 1,
           typeIdList: [],
           size: 9999,
@@ -88,13 +88,13 @@ export function useItemFilter(emit: {
 
   // 改变宝箱状态
   function changeChestType() {
-    getItemlist(mainStore.selected_child_area.id)
+    getItemlist(mainStore.selectedChildArea.id)
   }
 
   // 查询类型下属的物品列表
   async function getItemlist(areaId: number) {
     itemLoading.value = true
-    await query_itemlist({
+    await queryItemlist({
       typeIdList: [],
       areaIdList: [areaId],
       current: 0,
@@ -122,7 +122,7 @@ export function useItemFilter(emit: {
           teleportList.value.push(i)
         }
       }
-      mainStore.teleport_list = teleportList.value
+      mainStore.teleportList = teleportList.value
     })
   }
 
@@ -163,21 +163,21 @@ export function useItemFilter(emit: {
       item => item.id == value.id,
     )
     if (index == -1) {
-      value.area = mainStore.selected_child_area.name
+      value.area = mainStore.selectedChildArea.name
       mapSelectedItems.value.push(value)
-      mainStore.changeitem = {
+      mainStore.changeItem = {
         item: value,
         type: 1,
       }
     }
     else {
-      mainStore.changeitem = {
+      mainStore.changeItem = {
         item: _.cloneDeep(mapSelectedItems.value[index]),
         type: 0,
       }
       mapSelectedItems.value.splice(index, 1)
     }
-    mainStore.selected_item_list = mapSelectedItems.value
+    mainStore.selectedItemList = mapSelectedItems.value
     if (value.typeIdList.includes(10) || value.typeIdList.includes(11)) {
       emit('refresh')
     }
@@ -221,13 +221,13 @@ export function useItemFilter(emit: {
 
   // 计算计数的点位数量，反映到物品选择器上
   function countLayer(item: Record<string, any>) {
-    if (mainStore.layer_count.get(item.id)) {
-      return mainStore.layer_count.get(item.id)
+    if (mainStore.layerCount.get(item.id)) {
+      return mainStore.layerCount.get(item.id)
     }
     return 0
   }
 
-  watch(() => mainStore.selected_child_area, (val) => {
+  watch(() => mainStore.selectedChildArea, (val) => {
     // 首次启动时地区可能早于分类列表就绪，getItemlist 依赖 typeList
     // 初始化 itemList，故等分类列表加载完成后再按地区查询物品
     if (typeListReady) {

@@ -1,6 +1,6 @@
 import axios from 'axios'
 import { boot } from 'quasar/wrappers'
-import { create_notify } from '../api/common'
+import { createNotify } from '../api/common'
 // Be careful when using SSR for cross-request state pollution
 // due to creating a Singleton instance here;
 // If any client changes this (global) instance, it might be a
@@ -14,23 +14,23 @@ const api = axios.create({
 api.interceptors.response.use(
   (res) => {
     if (res.data.errorStatus != 200) {
-      create_notify(`${res.data.code} ${res.data.message}`, 'negative')
+      createNotify(`${res.data.code} ${res.data.message}`, 'negative')
       return Promise.reject(new Error(`${res.data.message}`))
     }
     return res
   },
   (error) => {
     if (error.response) {
-      create_notify(
+      createNotify(
         `${error.response.status} ${error.response.statusText}`,
         'negative',
       )
     }
     else if (error.request) {
-      create_notify('链接失败，请稍后重试', 'negative')
+      createNotify('链接失败，请稍后重试', 'negative')
     }
     else {
-      create_notify(error.message, 'negative')
+      createNotify(error.message, 'negative')
     }
   },
 )

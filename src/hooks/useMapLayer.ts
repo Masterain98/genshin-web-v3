@@ -2,18 +2,18 @@ import type { Ref } from 'vue'
 import type { useMapPopup } from './useMapPopup'
 import * as L from 'leaflet'
 import {
-  layer_mark,
-  layer_register,
-  layergroup_register,
-  subgroup_register,
+  layergroupRegister,
+  layerMark,
+  layerRegister,
+  subgroupRegister,
 } from 'src/api/layer'
-import { map, mapLayerMap } from 'src/api/map_obj'
+import { map, mapLayerMap } from 'src/api/mapObj'
 import { isMarkedLayer } from 'src/api/marked'
 import {
-  query_itemlayer_byid,
-  query_itemlayer_infolist,
-} from 'src/service/base_request'
-import { useCounterStore } from 'src/stores/example-store'
+  queryItemlayerByid,
+  queryItemlayerInfolist,
+} from 'src/service/baseRequest'
+import { useCounterStore } from 'src/stores/exampleStore'
 import { ref } from 'vue'
 
 /** 地图点位组的增删、缓存复用、标记着色、计数与显示开关。 */
@@ -57,7 +57,7 @@ export function useMapLayer(options: {
       // 如果没有点位缓存，则请求点位信息
       if (!mapLayerMap.value?.has(value.item.id)) {
         loading.value = true
-        query_itemlayer_infolist({
+        queryItemlayerInfolist({
           typeIdList: [],
           areaIdList: [],
           itemIdList: [value.item.id],
@@ -69,10 +69,10 @@ export function useMapLayer(options: {
             value.item.typeIdList.includes(10)
             || value.item.typeIdList.includes(11)
           ) {
-            layerGroup = subgroup_register(bxGroup, res.data.data, iconUrl)
+            layerGroup = subgroupRegister(bxGroup, res.data.data, iconUrl)
           }
           else {
-            layerGroup = layergroup_register(true, res.data.data, iconUrl)
+            layerGroup = layergroupRegister(true, res.data.data, iconUrl)
           }
           // 为每个点位绑定点击时弹出弹窗函数
           layerGroup.eachLayer((layer) => {
@@ -87,7 +87,7 @@ export function useMapLayer(options: {
             // 检测点位是否已被标记，若标记则为该点位着色
             const layerId = layer.options.data.id
             if (isMarkedLayer(layerId)) {
-              layer_mark(layer)
+              layerMark(layer)
             }
           })
           map.value?.addLayer(layerGroup)
@@ -99,10 +99,10 @@ export function useMapLayer(options: {
       else {
         const layerGroup = mapLayerMap.value?.get(value.item.id)
         layerGroup.eachLayer((layer) => {
-          layer_mark(layer, 'on')
+          layerMark(layer, 'on')
           const layerId = layer.options.data.id
           if (isMarkedLayer(layerId)) {
-            layer_mark(layer)
+            layerMark(layer)
           }
         })
         map.value?.addLayer(layerGroup)
@@ -120,15 +120,15 @@ export function useMapLayer(options: {
     loading.value = true
     for (const i of mapLayerMap.value?.keys()) {
       if (
-        mainStore.selected_item_list.find(item => item.id == i)
+        mainStore.selectedItemList.find(item => item.id == i)
         != undefined
       ) {
         const layerGroup = mapLayerMap.value?.get(i)
         layerGroup.eachLayer((layer) => {
-          layer_mark(layer, 'on')
+          layerMark(layer, 'on')
           const layerId = layer.options.data.id
           if (isMarkedLayer(layerId)) {
-            layer_mark(layer)
+            layerMark(layer)
           }
         })
         map.value?.addLayer(mapLayerMap.value?.get(i))
@@ -141,25 +141,25 @@ export function useMapLayer(options: {
   function markCount() {
     if (localStorage.getItem('marked_layers') != null) {
       const arr = JSON.parse(localStorage.getItem('marked_layers') || '[]')
-      query_itemlayer_byid({
+      queryItemlayerByid({
         markerIdList: arr || [],
       }).then((res) => {
         for (const i of res.data.data) {
           for (const j of i.itemList) {
             if (j.count == 1) {
-              if (!mainStore.layer_count.get(j.itemId)) {
-                mainStore.layer_count.set(j.itemId, 1)
+              if (!mainStore.layerCount.get(j.itemId)) {
+                mainStore.layerCount.set(j.itemId, 1)
               }
               else {
-                mainStore.layer_count.set(
+                mainStore.layerCount.set(
                   j.itemId,
-                  mainStore.layer_count.get(j.itemId)! + 1,
+                  mainStore.layerCount.get(j.itemId)! + 1,
                 )
               }
             }
           }
         }
-        const count = JSON.stringify([...mainStore.layer_count])
+        const count = JSON.stringify([...mainStore.layerCount])
         localStorage.setItem('marked_count', count)
       })
     }
@@ -170,7 +170,7 @@ export function useMapLayer(options: {
     const markLayer = popup.handleLayergroup.value.getLayer(
       data[0].target._leaflet_id,
     )
-    layer_mark(markLayer)
+    layerMark(markLayer)
     const layerId = data[0].target.options.data.id
     const arr = JSON.parse(localStorage.getItem('marked_layers') || '[]')
     const index = arr.findIndex((item: unknown) => item == layerId)
@@ -185,26 +185,26 @@ export function useMapLayer(options: {
     // 物品选择器的计数
     if (data[1]) {
       for (const i of data[0].target.options.data.itemList) {
-        if (mainStore.layer_count.get(i.itemId)) {
-          mainStore.layer_count.set(
+        if (mainStore.layerCount.get(i.itemId)) {
+          mainStore.layerCount.set(
             i.itemId,
-            mainStore.layer_count.get(i.itemId)! + i.count,
+            mainStore.layerCount.get(i.itemId)! + i.count,
           )
         }
         else {
-          mainStore.layer_count.set(i.itemId, i.count)
+          mainStore.layerCount.set(i.itemId, i.count)
         }
       }
     }
     else {
       for (const i of data[0].target.options.data.itemList) {
-        mainStore.layer_count.set(
+        mainStore.layerCount.set(
           i.itemId,
-          mainStore.layer_count.get(i.itemId)! - i.count,
+          mainStore.layerCount.get(i.itemId)! - i.count,
         )
       }
     }
-    const count = JSON.stringify([...mainStore.layer_count])
+    const count = JSON.stringify([...mainStore.layerCount])
     localStorage.setItem('marked_count', count)
     // 使用标记功能后，更新此节点的父级聚合点 cluster 信息
     updateClusterByMarker(data[0].target)
@@ -226,13 +226,13 @@ export function useMapLayer(options: {
       map.value?.removeLayer(teleportGroup)
     }
     if (
-      !teleportMap.has(`${mainStore.selected_child_area.name}`)
+      !teleportMap.has(`${mainStore.selectedChildArea.name}`)
     ) {
       // 若无缓存，则从传送点位列表中找到所有传送点位类，由于传送点位有不同的类型（锚点/秘境），需要为不同的点位类型建立不同的对象
       loading.value = true
       const itemList = []
       const iconItemList: any[] = []
-      for (const i of mainStore.teleport_list) {
+      for (const i of mainStore.teleportList) {
         itemList.push(i.id)
         iconItemList.push({
           itemId: i.id,
@@ -240,9 +240,9 @@ export function useMapLayer(options: {
           iconUrl: getItemIcon(i),
         })
       }
-      const layerGroup = layergroup_register(false)
+      const layerGroup = layergroupRegister(false)
       // 生成传送点位列表
-      query_itemlayer_infolist({
+      queryItemlayerInfolist({
         typeIdList: [],
         areaIdList: [],
         itemIdList: itemList,
@@ -260,11 +260,11 @@ export function useMapLayer(options: {
               iconName = iconItemList.find(
                 item => item.itemId == x.itemId,
               )!.itemName
-              const marker = layer_register(i, iconUrl, iconName)
+              const marker = layerRegister(i, iconUrl, iconName)
               layerGroup.addLayer(marker)
             }
             else if (!iconItem && i.itemList.length == 1) {
-              const marker = layer_register(i, iconUrl, iconName)
+              const marker = layerRegister(i, iconUrl, iconName)
               layerGroup.addLayer(marker)
             }
           }
@@ -280,7 +280,7 @@ export function useMapLayer(options: {
           })
         })
         teleportMap.set(
-          `${mainStore.selected_child_area.name}`,
+          `${mainStore.selectedChildArea.name}`,
           layerGroup,
         )
         teleportGroup = layerGroup
@@ -291,7 +291,7 @@ export function useMapLayer(options: {
     else {
       map.value?.removeLayer(teleportGroup)
       teleportGroup = teleportMap.get(
-        `${mainStore.selected_child_area.name}`,
+        `${mainStore.selectedChildArea.name}`,
       )
       map.value?.addLayer(teleportGroup)
     }
@@ -326,7 +326,7 @@ export function useMapLayer(options: {
     localStorage.setItem('marked_layers', JSON.stringify(newData))
     refreshLayergroup()
     localStorage.setItem('marked_count', JSON.stringify([]))
-    mainStore.layer_count = new Map()
+    mainStore.layerCount = new Map()
     markCount()
   }
 

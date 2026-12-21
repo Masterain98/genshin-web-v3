@@ -1,9 +1,9 @@
 import { useQuasar } from 'quasar'
-import { client_list } from 'src/api/client'
-import { create_notify, get_Cookies, get_Storage, set_Cookies, set_Storage } from 'src/api/common'
+import { clientList } from 'src/api/client'
+import { createNotify, getCookies, getStorage, setCookies, setStorage } from 'src/api/common'
 import { toTimestampString } from 'src/api/time'
-import { get_gitee_gist, get_gitee_token, refresh_gitee_token } from 'src/service/user_request'
-import { useCounterStore } from 'src/stores/example-store'
+import { getGiteeGist, getGiteeToken, refreshGiteeToken } from 'src/service/userRequest'
+import { useCounterStore } from 'src/stores/exampleStore'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -22,23 +22,23 @@ export function useGiteeAuth(emit: {
   const loading = ref(false)
   const saveMarked = ref(false)
 
-  const isLogged = computed(() => get_Storage('_gitee_usercode') != undefined)
+  const isLogged = computed(() => getStorage('_gitee_usercode') != undefined)
 
   onMounted(() => {
     // 回调时记录用户的 code
     if (route.query.code != undefined) {
-      set_Storage('_gitee_usercode', route.query.code)
+      setStorage('_gitee_usercode', route.query.code)
       router.push('/')
     }
     saveId.value = localStorage.getItem('_yuanshenmap_saveid')
     if (
-      get_Storage('_gitee_usercode') != undefined
-      && get_Storage('_gitee_access_token') == null
+      getStorage('_gitee_usercode') != undefined
+      && getStorage('_gitee_access_token') == null
     ) {
-      get_gitee_token().then((res) => {
-        set_Storage('_gitee_access_token', res.data.access_token)
-        set_Cookies('_gitee_access_expires', true, res.data.expires_in)
-        set_Storage('_gitee_refresh_token', res.data.refresh_token)
+      getGiteeToken().then((res) => {
+        setStorage('_gitee_access_token', res.data.access_token)
+        setCookies('_gitee_access_expires', true, res.data.expires_in)
+        setStorage('_gitee_refresh_token', res.data.refresh_token)
         saveWindow.value = true
       })
     }
@@ -47,12 +47,12 @@ export function useGiteeAuth(emit: {
   // 检查登录状态：无 code 请求 code，有 code 检查 token，有 token 检查是否过期
   function checkLogState() {
     if (isLogged.value) {
-      if (get_Storage('_gitee_access_token') != undefined) {
-        if (get_Cookies('_gitee_access_expires') == null) {
-          refresh_gitee_token().then((res) => {
-            set_Storage('_gitee_access_token', res.data.access_token)
-            set_Cookies('_gitee_access_expires', true, res.data.expires_in)
-            set_Storage('_gitee_refresh_token', res.data.refresh_token)
+      if (getStorage('_gitee_access_token') != undefined) {
+        if (getCookies('_gitee_access_expires') == null) {
+          refreshGiteeToken().then((res) => {
+            setStorage('_gitee_access_token', res.data.access_token)
+            setCookies('_gitee_access_expires', true, res.data.expires_in)
+            setStorage('_gitee_refresh_token', res.data.refresh_token)
             saveWindow.value = true
           })
         }
@@ -61,10 +61,10 @@ export function useGiteeAuth(emit: {
         }
       }
       else {
-        get_gitee_token().then((res) => {
-          set_Storage('_gitee_access_token', res.data.access_token)
-          set_Cookies('_gitee_access_expires', true, res.data.expires_in)
-          set_Storage('_gitee_refresh_token', res.data.refresh_token)
+        getGiteeToken().then((res) => {
+          setStorage('_gitee_access_token', res.data.access_token)
+          setCookies('_gitee_access_expires', true, res.data.expires_in)
+          setStorage('_gitee_refresh_token', res.data.refresh_token)
           saveWindow.value = true
         })
       }
@@ -94,7 +94,7 @@ export function useGiteeAuth(emit: {
         }
         else {
           const randomNum = Math.floor(Math.random() * 200)
-          const clientId = client_list[randomNum][0]
+          const clientId = clientList[randomNum][0]
           localStorage.setItem('_yuanshenmap_client_id', String(randomNum))
           window.location.href = `https://gitee.com/oauth/authorize?client_id=${clientId}&redirect_uri=https://yuanshen.site/login.html&response_type=code`
         }
@@ -113,7 +113,7 @@ export function useGiteeAuth(emit: {
       }
     }
     loading.value = true
-    get_gitee_gist().then((res) => {
+    getGiteeGist().then((res) => {
       localStorage.setItem('_yuanshenmap_saveid', data.data.id)
       const cloudData = res.data.find((item: any) => item.id == data.data.id)
       localStorage.setItem(
@@ -121,7 +121,7 @@ export function useGiteeAuth(emit: {
         toTimestampString(cloudData.updated_at),
       )
       emit('load', cloudData)
-      create_notify('读取成功')
+      createNotify('读取成功')
       loading.value = false
       saveWindow.value = false
     })
@@ -131,7 +131,7 @@ export function useGiteeAuth(emit: {
   function autoSave() {
     setInterval(() => {
       loading.value = true
-      get_gitee_gist().then((res) => {
+      getGiteeGist().then((res) => {
         saveData.value = []
         loading.value = false
         for (const i of res.data) {
@@ -140,11 +140,11 @@ export function useGiteeAuth(emit: {
           }
         }
         if (saveMarked.value) {
-          create_notify('自动存档中，请稍后', 'ongoing')
+          createNotify('自动存档中，请稍后', 'ongoing')
           // 原代码在此调用 update_save()，但该方法未定义，保持原样
         }
         else {
-          create_notify('同步数据中，请稍后', 'ongoing')
+          createNotify('同步数据中，请稍后', 'ongoing')
           const savedata = saveData.value.find(
             item => item.id == saveId.value,
           )
@@ -154,7 +154,7 @@ export function useGiteeAuth(emit: {
     }, 300000)
   }
 
-  watch(() => mainStore.change_mark, (val) => {
+  watch(() => mainStore.changeMark, (val) => {
     saveMarked.value = val
   })
 

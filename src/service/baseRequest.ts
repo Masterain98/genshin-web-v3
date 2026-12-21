@@ -1,23 +1,23 @@
 import type { Method } from 'axios'
-import { get_Cookies } from '../api/common'
+import { getCookies } from '../api/common'
 import { api } from '../boot/axios'
-import { get_user_token } from './user_request'
+import { getUserToken } from './userRequest'
 
-const IS_TOY_BUILD = process.env.TOY_BUILD === 'true'
+const isToyBuild = process.env.TOY_BUILD === 'true'
 
-function read_token() {
-  return IS_TOY_BUILD
-    ? get_user_token()
-    : get_Cookies('_yuanshen_map_usertoken')
+function readToken() {
+  return isToyBuild
+    ? getUserToken()
+    : getCookies('_yuanshen_map_usertoken')
 }
 
-function default_request(url: string, data: unknown, method: Method = 'post') {
+function defaultRequest(url: string, data: unknown, method: Method = 'post') {
   return api({
     method,
     url,
     data: JSON.stringify(data),
     transformRequest: (data) => {
-      if (read_token() == null && IS_TOY_BUILD === false) {
+      if (readToken() == null && isToyBuild === false) {
         alert('用户凭证已过期，请刷新页面')
         window.location.reload()
       }
@@ -25,7 +25,7 @@ function default_request(url: string, data: unknown, method: Method = 'post') {
     },
     headers: {
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${read_token() || ''}`,
+      'Authorization': `Bearer ${readToken() || ''}`,
     },
   })
 }
@@ -35,8 +35,8 @@ function default_request(url: string, data: unknown, method: Method = 'post') {
  * @param {boolean} isTraverse 是否遍历子地区
  * @returns 地区信息
  */
-function query_area(data) {
-  return default_request('/area/get/list', data)
+function queryArea(data) {
+  return defaultRequest('/area/get/list', data)
 }
 /**
  * 列出物品类型
@@ -46,8 +46,8 @@ function query_area(data) {
  * @param {number} size 每页大小，默认为10
  * @returns 物品类型信息
  */
-function query_type(self, data) {
-  return default_request(`/item_type/get/list/${self}`, data)
+function queryType(self, data) {
+  return defaultRequest(`/item_type/get/list/${self}`, data)
 }
 /**
  * 列出物品列表
@@ -57,8 +57,8 @@ function query_type(self, data) {
  * @param {number} size 每页大小，默认为10
  * @returns 物品列表信息
  */
-function query_itemlist(data) {
-  return default_request(`/item/get/list`, data)
+function queryItemlist(data) {
+  return defaultRequest(`/item/get/list`, data)
 }
 /**
  * 列出物品信息列表
@@ -68,16 +68,16 @@ function query_itemlist(data) {
  * @param {number} getBeta 获取测试点位,默认为0，不获取，为1时只获取测试点
  * @returns 物品点位id信息
  */
-function query_itemlayer_infolist(data) {
-  return default_request(`/marker/get/list_byinfo`, data)
+function queryItemlayerInfolist(data) {
+  return defaultRequest(`/marker/get/list_byinfo`, data)
 }
 /**
  * 按id列表查询点位信息
  * @param {Array} data 物品类型ID列表
  * @returns 物品点位id信息
  */
-function query_itemlayer_byid(data) {
-  return default_request(`/marker/get/list_byid`, data)
+function queryItemlayerByid(data) {
+  return defaultRequest(`/marker/get/list_byid`, data)
 }
 /**
  * 列出所有标签
@@ -85,18 +85,18 @@ function query_itemlayer_byid(data) {
  * @param {Array} typeIdList 图标标签分类列表
  * @returns 物品点位图标信息
  */
-function query_iconlist(data) {
-  return default_request(`/icon/get/list`, data)
+function queryIconlist(data) {
+  return defaultRequest(`/icon/get/list`, data)
 }
-function clear_cache() {
-  return default_request(`/cache/item`, undefined, 'delete')
+function clearCache() {
+  return defaultRequest(`/cache/item`, undefined, 'delete')
 }
 export {
-  clear_cache,
-  query_area,
-  query_iconlist,
-  query_itemlayer_byid,
-  query_itemlayer_infolist,
-  query_itemlist,
-  query_type,
+  clearCache,
+  queryArea,
+  queryIconlist,
+  queryItemlayerByid,
+  queryItemlayerInfolist,
+  queryItemlist,
+  queryType,
 }

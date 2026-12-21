@@ -6,10 +6,10 @@ import {
   createWebHistory,
 } from 'vue-router'
 import {
-  is_visitor_expired,
-  quest_request,
-  set_user_data,
-} from '../service/user_request'
+  isVisitorExpired,
+  questRequest,
+  setUserData,
+} from '../service/userRequest'
 import routes from './routes'
 /*
  * If not building with SSR mode, you can
@@ -46,10 +46,10 @@ export default route((/* { store, ssrContext } */) => {
       }
     }
     // 鉴定是否存在token，若否，默认以游客身份登录
-    if (is_visitor_expired()) {
-      quest_request().then((res) => {
+    if (isVisitorExpired()) {
+      questRequest().then((res) => {
         const response = res as { data?: Record<string, unknown> } | undefined
-        set_user_data(response?.data || {})
+        setUserData(response?.data || {})
         next()
       })
     }

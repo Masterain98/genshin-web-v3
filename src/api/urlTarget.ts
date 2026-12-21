@@ -8,25 +8,25 @@
  * 与页面解耦：页面通过 hooks 注入自身依赖（弹窗 DOM、弹窗打开回调、loading 状态）。
  */
 
-import type { ClusterMarker } from 'src/types/leaflet-plugins'
+import type { ClusterMarker } from 'src/types/leafletPlugins'
 import * as L from 'leaflet'
-import { layer_mark, layergroup_register } from 'src/api/layer'
-import { map, mapLayerMap } from 'src/api/map_obj'
+import { layergroupRegister, layerMark } from 'src/api/layer'
+import { map, mapLayerMap } from 'src/api/mapObj'
 import {
-  query_itemlayer_byid,
-  query_itemlayer_infolist,
-} from 'src/service/base_request'
+  queryItemlayerByid,
+  queryItemlayerInfolist,
+} from 'src/service/baseRequest'
 
 // 等待底图就绪的重试策略
-const MAX_MAP_RETRY = 50
-const MAP_RETRY_INTERVAL = 100
+const maxMapRetry = 50
+const mapRetryInterval = 100
 
 /**
  * 解析 URL query，返回定位目标。id 优先于 x/y/z。
  * @param {object} query
  * @returns {{type:'id', value:*} | {type:'position', x:*, y:*, z:*} | null}
  */
-export function parse_url_target(query) {
+export function parseUrlTarget(query) {
   if (!query)
     return null
 
@@ -94,7 +94,7 @@ export function createUrlTargetController(hooks: UrlTargetHooks = {}) {
     if (!Number.isFinite(markerId))
       return
     setLoading(true)
-    query_itemlayer_byid({
+    queryItemlayerByid({
       markerIdList: [markerId],
     })
       .then((res) => {
@@ -118,7 +118,7 @@ export function createUrlTargetController(hooks: UrlTargetHooks = {}) {
       = hooks.getItemIcon?.(itemInfo)
         ?? 'https://assets.yuanshen.site/icons/-1.png'
 
-    query_itemlayer_infolist({
+    queryItemlayerInfolist({
       typeIdList: [],
       areaIdList: [],
       itemIdList: [itemId],
@@ -126,7 +126,7 @@ export function createUrlTargetController(hooks: UrlTargetHooks = {}) {
     })
       .then((res) => {
         const data = res?.data?.data || []
-        const layergroup = layergroup_register(true, data, iconUrl)
+        const layergroup = layergroupRegister(true, data, iconUrl)
 
         layergroup.eachLayer((layer) => {
           const marker = layer as unknown as ClusterMarker
@@ -142,7 +142,7 @@ export function createUrlTargetController(hooks: UrlTargetHooks = {}) {
           })
           const arr = JSON.parse(localStorage.getItem('marked_layers') || '[]')
           if (arr.includes(marker.options.data.id)) {
-            layer_mark(marker as never)
+            layerMark(marker as never)
           }
         })
 
@@ -280,13 +280,13 @@ export function createUrlTargetController(hooks: UrlTargetHooks = {}) {
     // 底图尚未就绪，稍后重试
     if (!map.value) {
       retry += 1
-      if (retry < MAX_MAP_RETRY) {
-        setTimeout(apply, MAP_RETRY_INTERVAL)
+      if (retry < maxMapRetry) {
+        setTimeout(apply, mapRetryInterval)
       }
       return
     }
 
-    const target = parse_url_target(pendingQuery)
+    const target = parseUrlTarget(pendingQuery)
     if (!target)
       return
     applied = true

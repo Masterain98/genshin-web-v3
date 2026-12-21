@@ -1,4 +1,4 @@
-const client_list = [
+const clientList = [
   [
     '3ffe859147c8a1e0dd42d3ffb2fa4b24e9e2f92f07450931edbe17e88f7adce5',
     '529b2e91c921a24f44e0199a9beee7e4967df6933eadcd30274c8a762103905b',
@@ -800,4 +800,4 @@ const client_list = [
     '9a41d4c7a827f3748b7f8982dfbe16d5f15759e9876806f3245a22ae1fea494b',
   ],
 ]
-export { client_list }
+export { clientList }

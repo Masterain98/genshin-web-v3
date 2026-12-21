@@ -1,5 +1,5 @@
 import { onKeyUp } from '@vueuse/core'
-import { create_notify } from 'src/api/common'
+import { createNotify } from 'src/api/common'
 import { ref } from 'vue'
 
 export const easterEggMode = ref(false)
@@ -106,7 +106,7 @@ export function easterEggKeyBind() {
       === easterEggOnSeqStr
     ) {
       if (!easterEggMode.value) {
-        create_notify('输入秘笈成功！开启隐藏模式！', '', 'bottom')
+        createNotify('输入秘笈成功！开启隐藏模式！', '', 'bottom')
       }
       easterEggMode.value = true
       easterEggSequence.value = []
@@ -117,7 +117,7 @@ export function easterEggKeyBind() {
       === easterEggOffSeqStr
     ) {
       if (easterEggMode.value) {
-        create_notify('输入秘笈成功！关闭隐藏模式！', '', 'bottom')
+        createNotify('输入秘笈成功！关闭隐藏模式！', '', 'bottom')
       }
       easterEggMode.value = false
       easterEggSequence.value = []

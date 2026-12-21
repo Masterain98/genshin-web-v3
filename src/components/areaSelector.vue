@@ -1,17 +1,17 @@
 <!-- 地区选择器 -->
 <script setup lang="ts">
 import {
-  area_list_child,
-  area_list_top,
-  area_selected_child,
-  area_selected_top,
+  areaListChild,
+  areaListTop,
+  areaSelectedChild,
+  areaSelectedTop,
   areaSelectorDom,
 } from 'src/api/area'
 import {
   easterEggMotionClass,
   easterEggMotionDom,
-} from 'src/api/easter-egg'
-import { useAreaSelection } from '../composables/useAreaSelection'
+} from 'src/api/easterEgg'
+import { useAreaSelection } from '../hooks/useAreaSelection'
 
 const baseUrl = import.meta.env.BASE_URL
 
@@ -33,7 +33,7 @@ const {
     <div class="area_selector_container">
       <!-- 右方地区信息和切换部分 -->
       <div
-        v-if="area_selected_top.name != undefined"
+        v-if="areaSelectedTop.name != undefined"
         class="area_selector_fold"
         @click.stop="switchAreaShow"
       >
@@ -49,21 +49,21 @@ const {
                 </span>
               </div>
               <div class="area_name">
-                {{ area_selected_top.name }}
+                {{ areaSelectedTop.name }}
               </div>
             </div>
             <div class="selected_area_child_name">
-              {{ area_selected_child.name }}
+              {{ areaSelectedChild.name }}
             </div>
           </div>
           <div class="area_icon">
             <div
               class="color_bg"
-              :class="`area_${getCssCode(area_selected_top.code)}`"
+              :class="`area_${getCssCode(areaSelectedTop.code)}`"
             />
             <q-img
               :src="`${baseUrl}imgs/icons/${getCssCode(
-                area_selected_top.code,
+                areaSelectedTop.code,
               )}_off.png`"
               spinner-color="white"
             />
@@ -88,13 +88,13 @@ const {
         <div class="parent_selector row justify-center">
           <div class="row" style="column-gap: 20rem">
             <div
-              v-for="(item, index) in area_list_top"
+              v-for="(item, index) in areaListTop"
               :key="index"
               class="row area_type_container items-center justify-center"
-              :class="{ on: area_selected_top.id == item.id }"
+              :class="{ on: areaSelectedTop.id == item.id }"
               @click.stop="changeArea(item)"
               @mouseenter="
-                checkChildArea(area_selected_top.id == item.id)
+                checkChildArea(areaSelectedTop.id == item.id)
               "
               @mouseleave="checkChildArea(true)"
             >
@@ -122,15 +122,15 @@ const {
         >
           <div class="col-12 row justify-center">
             <div class="area_name">
-              <span>{{ area_selected_top.name }}</span>
+              <span>{{ areaSelectedTop.name }}</span>
             </div>
           </div>
           <div class="child_area_list col-6 row justify-center items-center">
             <div
-              v-for="(item, index) in area_list_child"
+              v-for="(item, index) in areaListChild"
               :key="index"
               class="child_area col-shrink"
-              :class="{ on: area_selected_child.id == item.id }"
+              :class="{ on: areaSelectedChild.id == item.id }"
               @click.stop="changeChildArea(item)"
             >
               <p>
@@ -145,10 +145,10 @@ const {
           <!-- 父级地区选择器 -->
           <div class="parent_selector">
             <div
-              v-for="(item, index) in area_list_top"
+              v-for="(item, index) in areaListTop"
               :key="index"
               class="area_button"
-              :class="{ on: area_selected_top.id == item.id }"
+              :class="{ on: areaSelectedTop.id == item.id }"
               @click.stop="changeArea(item, true)"
             >
               <div class="area_icon">
@@ -162,7 +162,7 @@ const {
 
               <!-- 子级地区选择器 -->
               <div
-                v-if="area_selected_top.id == item.id"
+                v-if="areaSelectedTop.id == item.id"
                 class="child_selector"
                 :class="{
                   on: areaSelectorShow,
@@ -171,10 +171,10 @@ const {
               >
                 <div class="child_area_list">
                   <div
-                    v-for="(child, index) in area_list_child"
+                    v-for="(child, index) in areaListChild"
                     :key="index"
                     class="child_area"
-                    :class="{ on: area_selected_child.id == child.id }"
+                    :class="{ on: areaSelectedChild.id == child.id }"
                     @click.stop="changeChildArea(child)"
                   >
                     {{ child.name }}

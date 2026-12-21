@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { AreaItem } from 'src/api/types'
-import { useOverlay } from 'src/composables/useOverlay'
+import { useOverlay } from 'src/hooks/useOverlay'
 
 const props = withDefaults(defineProps<{ area?: Partial<AreaItem> }>(), {
   area: () => ({}),

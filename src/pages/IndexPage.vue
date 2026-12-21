@@ -1,23 +1,23 @@
 <!-- 地图主页 -->
 <script setup lang="ts">
-import { createMap, map, mapDom } from 'src/api/map_obj'
-import { createUrlTargetController } from 'src/api/url_target'
-import { is_visitor_expired, quest_request, set_user_data } from 'src/service/user_request'
+import { createMap, map, mapDom } from 'src/api/mapObj'
+import { createUrlTargetController } from 'src/api/urlTarget'
+import { isVisitorExpired, questRequest, setUserData } from 'src/service/userRequest'
 import { defineAsyncComponent, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { set_Storage } from '../api/common'
-import { map_plugin_config, mapLoadConfig } from '../api/config'
+import { setStorage } from '../api/common'
+import { mapLoadConfig, mapPluginConfig } from '../api/config'
 import { opIsOfficial } from '../api/operation'
-import ExtraBtn from '../components/extra_btn.vue'
-import ItemSelector from '../components/item_selector.vue'
-import LevelSwitch from '../components/overlay/level_switch.vue'
-import PopupWindow from '../components/popup_window.vue'
-import { useMapLayer } from '../composables/useMapLayer'
-import { useMapPopup } from '../composables/useMapPopup'
-import { useCounterStore } from '../stores/example-store'
+import ExtraBtn from '../components/extraBtn.vue'
+import ItemSelector from '../components/itemSelector.vue'
+import LevelSwitch from '../components/overlay/levelSwitch.vue'
+import PopupWindow from '../components/popupWindow.vue'
+import { useMapLayer } from '../hooks/useMapLayer'
+import { useMapPopup } from '../hooks/useMapPopup'
+import { useCounterStore } from '../stores/exampleStore'
 
 const AreaSelector = defineAsyncComponent(
-  () => import('../components/area_selector.vue'),
+  () => import('../components/areaSelector.vue'),
 )
 
 const route = useRoute()
@@ -89,7 +89,7 @@ onMounted(() => {
     }
     // 回调时，记录用户的 code
     if (route.query.code != undefined) {
-      set_Storage('_gitee_usercode', route.query.code)
+      setStorage('_gitee_usercode', route.query.code)
       router.push('/')
     }
     opacitySwitch()
@@ -97,25 +97,25 @@ onMounted(() => {
   })
 
   setInterval(() => {
-    if (is_visitor_expired()) {
-      quest_request().then((res) => {
+    if (isVisitorExpired()) {
+      questRequest().then((res) => {
         const response = res as { data?: any } | undefined
-        set_user_data(response?.data || {})
+        setUserData(response?.data || {})
       })
     }
   }, 300e3)
 })
 
-watch(() => mainStore.selected_area, (val) => {
+watch(() => mainStore.selectedArea, (val) => {
   sessionStorage.setItem('area', val)
 })
 
-watch(() => mainStore.selected_child_area, (val, oldval) => {
-  // 首次启动时 query_area 可能早于配置接口返回，此时 map_tiles_config
+watch(() => mainStore.selectedChildArea, (val, oldval) => {
+  // 首次启动时 queryArea 可能早于配置接口返回，此时 mapTilesConfig
   // 仍为空，直接 createMap 会抛错。等配置就绪后再建图，并取最新地区。
   mapLoadConfig().then(() => {
-    const area = mainStore.selected_child_area || val
-    const pluginConfig = (map_plugin_config.value || {})[area?.code]
+    const area = mainStore.selectedChildArea || val
+    const pluginConfig = (mapPluginConfig.value || {})[area?.code]
     const pluginExtra = (pluginConfig as any)?.extra || []
     const pluginExtraUg = pluginExtra.includes('underground')
     undergroundShow.value = !!pluginExtraUg
@@ -139,11 +139,11 @@ watch(() => mainStore.selected_child_area, (val, oldval) => {
   })
 })
 
-watch(() => mainStore.changeitem, (val) => {
+watch(() => mainStore.changeItem, (val) => {
   switchLayergroup(val!)
 })
 
-watch(() => mainStore.teleport_list, () => {
+watch(() => mainStore.teleportList, () => {
   if (teleportState.value) {
     teleportLayerInit()
   }
@@ -216,7 +216,7 @@ watch(() => mainStore.teleport_list, () => {
     <!-- 左上侧各种开关 -->
     <ExtraBtn @load="loadSavedata" @loading="toggleLoading" />
     <div class="area_components">
-      <LevelSwitch :area="mainStore.selected_child_area || {}" />
+      <LevelSwitch :area="mainStore.selectedChildArea || {}" />
     </div>
     <q-inner-loading :showing="loading" style="z-index: 2000">
       <q-spinner-gears size="50rem" color="primary" />
@@ -228,7 +228,7 @@ watch(() => mainStore.teleport_list, () => {
 @import url("https://yuanshen.site/css/background.css");
 @import "../css/map.scss";
 @import "../css/selector.scss";
-@import "../css/area_component.scss";
+@import "../css/areaComponent.scss";
 .map_containor {
   position: relative;
 }

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { openURL } from 'quasar'
-import { useExtraActions } from '../composables/useExtraActions'
-import { useGiteeAuth } from '../composables/useGiteeAuth'
-import SaveDialog from './save_dialogs.vue'
+import { useExtraActions } from '../hooks/useExtraActions'
+import { useGiteeAuth } from '../hooks/useGiteeAuth'
+import SaveDialog from './saveDialogs.vue'
 
 const emit = defineEmits<{
   load: [value: any]

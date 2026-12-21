@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useSaveData } from '../composables/useSaveData'
+import { useSaveData } from '../hooks/useSaveData'
 
 const emit = defineEmits<{
   load: [value: any]

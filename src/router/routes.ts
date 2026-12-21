@@ -1,7 +1,7 @@
 const routes = [
   // {
   //   path: '/',
-  //   component: () => import('pages/construction_page.vue'),
+  //   component: () => import('pages/constructionPage.vue'),
   // },
   {
     path: '/',

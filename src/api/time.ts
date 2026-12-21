@@ -9,12 +9,12 @@
 import { date } from 'quasar'
 
 // 秒/毫秒阈值：秒级时间戳到 5138 年也不会达到 1e11，毫秒级均远大于它
-const NUMERIC_TS_THRESHOLD = 1e11
+const numericTsThreshold = 1e11
 
 function _fromNumber(n) {
   if (typeof n !== 'number' || !Number.isFinite(n))
     return null
-  const sec = Math.abs(n) < NUMERIC_TS_THRESHOLD
+  const sec = Math.abs(n) < numericTsThreshold
     ? n
     : Math.floor(n / 1000)
   return sec > 0
@@ -26,7 +26,7 @@ function _fromNumber(n) {
 // 刻意不走 Date.parse——ECMA 只规范了 ISO 子集，RFC 1123 仅是引擎间事实标准；
 // 手工换算后，结果只由输入本身决定，与引擎实现和本机设置彻底无关。
 
-const MONTH_INDEX = {
+const monthIndex = {
   Jan: 1,
   Feb: 2,
   Mar: 3,
@@ -42,15 +42,15 @@ const MONTH_INDEX = {
 }
 
 // HTTP 日期头（RFC 1123 / RFC 9110 IMF-fixdate）：Tue, 01 May 2024 04:00:00 GMT
-const HTTP_DATE_RE
+const httpDateRe
   = /^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), (\d{2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT$/
 
 function _tryParseHttpDate(text) {
-  const m = HTTP_DATE_RE.exec(text)
+  const m = httpDateRe.exec(text)
   if (!m)
     return null
   const d = +m[1]
-  const mo = MONTH_INDEX[m[2]]
+  const mo = monthIndex[m[2]]
   if (mo == null || d < 1 || d > 31 || +m[4] > 23 || +m[5] > 59 || +m[6] > 59) {
     return null
   }
@@ -59,11 +59,11 @@ function _tryParseHttpDate(text) {
 
 // ISO 8601 date-time 且必须自带时区：
 // 2024-05-01T12:00:00Z / ...t12:00:00.123456z / ...T12:00:00+08:00 / ...+0800
-const ISO_TS_RE
+const isoTsRe
   = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,9}))?(?:(Z)|([+-])(\d{2}):?(\d{2}))$/i
 
 function _tryParseIso(text) {
-  const m = ISO_TS_RE.exec(text)
+  const m = isoTsRe.exec(text)
   if (!m)
     return null
   const mo = +m[2]
@@ -93,14 +93,14 @@ function _tryParseIso(text) {
 }
 
 // 宽松兜底：历史格式，按本机时区解释；可选时间部分 HH:mm 或 HH:mm:ss
-const TIME_PART = '(?:[T\\s](\\d{1,2}):(\\d{2})(?::(\\d{2}))?(?:\\.\\d+)?)?'
-const LOOSE_FORMAT_RES = [
+const timePart = '(?:[T\\s](\\d{1,2}):(\\d{2})(?::(\\d{2}))?(?:\\.\\d+)?)?'
+const looseFormatRes = [
   // 年开头：2024/5/1、2024-05-01、2024.5.1、2024-05-01 12:00:00、2024年5月1日
   new RegExp(
-    `^(\\d{4})[\\-/\\.年](\\d{1,2})[\\-/\\.月](\\d{1,2})日?${TIME_PART}$`,
+    `^(\\d{4})[\\-/\\.年](\\d{1,2})[\\-/\\.月](\\d{1,2})日?${timePart}$`,
   ),
   // 月/日/年：5/1/2024、05/01/2024 12:00 —— 首段 >12 时视为 日/月/年（兼容 dd/MM 历史数据）
-  new RegExp(`^(\\d{1,2})/(\\d{1,2})/(\\d{4})${TIME_PART}$`),
+  new RegExp(`^(\\d{1,2})/(\\d{1,2})/(\\d{4})${timePart}$`),
 ]
 
 function _buildLocalDate(y, mo, d, h = 0, mi = 0, s = 0) {
@@ -114,7 +114,7 @@ function _buildLocalDate(y, mo, d, h = 0, mi = 0, s = 0) {
 }
 
 function _tryParseLoose(text) {
-  let m = LOOSE_FORMAT_RES[0].exec(text)
+  let m = looseFormatRes[0].exec(text)
   if (m) {
     return _buildLocalDate(
       +m[1],
@@ -125,7 +125,7 @@ function _tryParseLoose(text) {
       +(m[6] || 0),
     )
   }
-  m = LOOSE_FORMAT_RES[1].exec(text)
+  m = looseFormatRes[1].exec(text)
   if (m) {
     let mo = +m[1]
     let d = +m[2]

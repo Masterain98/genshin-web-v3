@@ -54,7 +54,7 @@ export default antfu(
   {
     // Naming gate for code we own. External contracts declared in api/service
     // modules (snake_case API names, data fields, storage keys) stay untouched.
-    files: ['src/composables/**/*.ts', 'src/**/*.vue'],
+    files: ['src/**/*.ts', 'src/**/*.vue'],
     rules: {
       'ts/naming-convention': [
         'error',

@@ -1,5 +1,5 @@
 import { isMarkedLayer } from 'src/api/marked'
-import { useCounterStore } from 'src/stores/example-store'
+import { useCounterStore } from 'src/stores/exampleStore'
 import { ref, watch } from 'vue'
 
 /** Leaflet popupopen 事件对象，opt: 点位携带的业务数据 */
@@ -40,7 +40,7 @@ export function usePopupLayer(
       layer(),
       marked.value,
     ])
-    mainStore.change_mark = true
+    mainStore.changeMark = true
   }
 
   function closeLayer() {

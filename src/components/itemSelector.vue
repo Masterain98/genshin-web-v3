@@ -1,7 +1,7 @@
 <!-- 物品选择器 -->
 <script setup lang="ts">
 import { areaSelectorDom } from 'src/api/area'
-import { useItemFilter } from '../composables/useItemFilter'
+import { useItemFilter } from '../hooks/useItemFilter'
 
 const emit = defineEmits<{
   callback: [value: unknown[]]

@@ -1,14 +1,14 @@
 import { useQuasar } from 'quasar'
 import { onMounted, ref, watch } from 'vue'
-import { create_notify } from '../api/common'
+import { createNotify } from '../api/common'
 import { fmtTs, toTimestampString, toUnixSeconds } from '../api/time'
 import {
-  add_gitee_gist,
-  delete_gitee_gist,
-  edit_gitee_gist,
-  get_gitee_gist,
-} from '../service/user_request'
-import { useCounterStore } from '../stores/example-store'
+  addGiteeGist,
+  deleteGiteeGist,
+  editGiteeGist,
+  getGiteeGist,
+} from '../service/userRequest'
+import { useCounterStore } from '../stores/exampleStore'
 
 /** 云端存档的查询、保存、冲突解决与读删除。 */
 export function useSaveData(emit: {
@@ -74,7 +74,7 @@ export function useSaveData(emit: {
   async function querySaves() {
     loading.value = true
     saveData.value = []
-    await get_gitee_gist().then((res) => {
+    await getGiteeGist().then((res) => {
       loading.value = false
       for (const i of res.data) {
         if (i.files.Data_KYJG != undefined) {
@@ -94,10 +94,10 @@ export function useSaveData(emit: {
       },
       description: '新的存档',
     }
-    add_gitee_gist(data).then((res) => {
+    addGiteeGist(data).then((res) => {
       loading.value = false
       if (res.status == 201) {
-        create_notify('新存档创建成功！')
+        createNotify('新存档创建成功！')
         querySaves()
       }
     })
@@ -105,7 +105,7 @@ export function useSaveData(emit: {
 
   // 保存
   function updateSave() {
-    get_gitee_gist().then((res) => {
+    getGiteeGist().then((res) => {
       const localData = saveData.value.find(item => item.id == saveId.value)
       const cloudData = res.data.find((item: any) => item.id == saveId.value)
       if (!cloudData) {
@@ -185,22 +185,22 @@ export function useSaveData(emit: {
         },
       },
     }
-    edit_gitee_gist(updateData)
+    editGiteeGist(updateData)
       .then((res) => {
         loading.value = false
         if (res.status == 200) {
-          create_notify('保存成功！')
+          createNotify('保存成功！')
           // 以服务端返回的最新 updated_at 刷新本地时间锚点（秒级）
           const ts = toTimestampString(res.data?.updated_at)
           if (ts) {
             localStorage.setItem('_yuanshenmap_save_time', ts)
           }
           querySaves()
-          mainStore.change_mark = false
+          mainStore.changeMark = false
         }
       })
       .catch((error) => {
-        create_notify(`保存失败！${error.response.data.message}`, 'negative')
+        createNotify(`保存失败！${error.response.data.message}`, 'negative')
       })
   }
 
@@ -222,16 +222,16 @@ export function useSaveData(emit: {
           id: savedata.id,
           description: data,
         }
-        edit_gitee_gist(updateData)
+        editGiteeGist(updateData)
           .then((res) => {
             loading.value = false
             if (res.status == 200) {
-              create_notify('修改成功！')
+              createNotify('修改成功！')
             }
             querySaves()
           })
           .catch((error) => {
-            create_notify(
+            createNotify(
               `修改失败！${error.response.data.message}`,
               'negative',
             )
@@ -250,9 +250,9 @@ export function useSaveData(emit: {
   // 删除存档
   function deleteSave(data: any) {
     if (confirm('你确定要删除存档吗?')) {
-      delete_gitee_gist(data).then((res) => {
+      deleteGiteeGist(data).then((res) => {
         if (res.status == 204) {
-          create_notify('删除成功！')
+          createNotify('删除成功！')
           querySaves()
         }
       })
@@ -267,7 +267,7 @@ export function useSaveData(emit: {
     }
   }
 
-  watch(() => mainStore.change_mark, (val) => {
+  watch(() => mainStore.changeMark, (val) => {
     saveMarked.value = val
   })
 
@@ -286,9 +286,9 @@ export function useSaveData(emit: {
             },
             description: '新的存档',
           }
-          add_gitee_gist(data).then((res) => {
+          addGiteeGist(data).then((res) => {
             if (res.status == 201) {
-              create_notify('新存档创建成功！')
+              createNotify('新存档创建成功！')
               saveId.value = res.data.id
               localStorage.setItem('_yuanshenmap_saveid', res.data.id)
               const markedLayers = JSON.parse(
@@ -308,10 +308,10 @@ export function useSaveData(emit: {
                   },
                 },
               }
-              edit_gitee_gist(updateData).then((res) => {
+              editGiteeGist(updateData).then((res) => {
                 if (res.status == 200) {
-                  create_notify('已读取存档')
-                  get_gitee_gist().then((res) => {
+                  createNotify('已读取存档')
+                  getGiteeGist().then((res) => {
                     saveData.value = []
                     loading.value = false
                     for (const i of res.data) {
