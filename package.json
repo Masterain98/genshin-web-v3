@@ -7,8 +7,8 @@
   "productName": "Quasar App",
   "author": "blacklotus <595272421@qq.com>",
   "scripts": {
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
+    "lint": "eslint . && vue-tsc --noEmit",
+    "lint:fix": "eslint . --fix && vue-tsc --noEmit",
     "typecheck": "vue-tsc --noEmit",
     "test": "echo \"No test specified\" && exit 0",
     "dev": "quasar dev",
