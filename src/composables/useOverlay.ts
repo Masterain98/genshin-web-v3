@@ -1,0 +1,454 @@
+import type { AreaItem } from 'src/api/types'
+import _ from 'lodash'
+import { area_map_code } from 'src/api/area'
+import { map_plugin_config } from 'src/api/config'
+import { layergroup_register } from 'src/api/layer'
+import {
+  add_map_overlay,
+  add_map_polygon,
+  create_map_config,
+  get_map_plugin_config,
+} from 'src/api/map'
+import { map, mapBounds, mapOptions } from 'src/api/map_obj'
+import { computed, ref, watch } from 'vue'
+
+/** 分层遮罩的配置派生、选择与渲染。 */
+export function useOverlay(getArea: () => Partial<AreaItem>) {
+  const area = computed(() => getArea())
+
+  const lodashTemplateOptions = {
+    interpolate: /\{\{([\s\S]+?)\}\}/g,
+  }
+
+  const overlayConfig = computed(() => {
+    const areaCode = area.value.code || ''
+    const config = get_map_plugin_config(areaCode)
+    return config
+  })
+
+  const overlayVisible = computed(() => {
+    const visible = Boolean(overlayConfig.value.overlay)
+    return visible
+  })
+
+  const overlayOptions = computed(() => {
+    const options = overlayConfig.value.overlayConfig || {}
+    return options
+  })
+
+  const overlayCode = computed(() => mapOptions.value?.code || '')
+
+  const overlayIcon = computed(() => overlayOptions.value?.panelIcon || '')
+
+  const overlayIconColorDefault = '#9d9d9d'
+  const overlayIconColor = computed(
+    () => overlayOptions.value?.panelIconColor || overlayIconColorDefault,
+  )
+
+  const overlayMaskOpacityDefault = 0.55
+  const overlayMaskOpacity = computed(() => {
+    if (!overlayOptions.value?.overlayMask) {
+      return 1
+    }
+
+    const maskOnSelected = overlayOptions.value?.overlayMaskOnSelected ?? true
+    if (maskOnSelected && overlaySelectedItemCount.value <= 0) {
+      return 1
+    }
+
+    return overlayOptions.value?.overlayMaskOpacity ?? overlayMaskOpacityDefault
+  })
+
+  const overlayBaseConfig = computed(() => {
+    const overlayConfigList = []
+
+    for (const configAreaCode in map_plugin_config.value) {
+      const overlayList = []
+
+      const { tiles_config: tilesConfig } = create_map_config(configAreaCode)
+      const configTilesCode = tilesConfig.code || ''
+      // 如果底图不一致则不添加数据
+      if (configTilesCode !== overlayCode.value) {
+        continue
+      }
+
+      const configAreaData = area_map_code.value[configAreaCode] || {}
+      const configPluginConfig = get_map_plugin_config(configAreaCode)
+      const configOverlay = Boolean(configPluginConfig.overlay)
+      const configOptions = configOverlay
+        ? configPluginConfig?.overlayConfig || {}
+        : {}
+
+      const globalUrlTemplate = configOptions.urlTemplate || ''
+      const globalIdTemplate
+        = configOptions.idTemplate || '{{groupValue}}#{{itemValue}}'
+      const globalMultiple = configOptions.multiple
+      const globalRole = configOptions.role || ''
+
+      const configOverlayList = configOptions.overlays || []
+      for (const configGroup of configOverlayList) {
+        const groupLabel = configGroup.label || ''
+        const groupValue = configGroup.value || ''
+        const groupUrl = configGroup.url || ''
+        const groupUrlTemplate = configGroup.urlTemplate || ''
+        const groupBounds = configGroup.bounds
+        const groupMultiple = configGroup.multiple
+        const overlayMultiple = Boolean(groupMultiple ?? globalMultiple)
+        const groupRole = configGroup.role || ''
+        const overlayRole = groupRole || globalRole || ''
+
+        const groupChildren = configGroup.children || []
+        const overlayChildren = []
+        for (const configItem of groupChildren) {
+          const itemLabel = configItem.label || ''
+          const itemValue = configItem.value || ''
+          const itemUrl = configItem.url || ''
+          const itemUrlTemplate = configItem.urlTemplate || ''
+          const itemChunks = configItem.chunks || [{}]
+          const itemBounds = configItem.bounds
+
+          // 叠层渲染数据
+          const overlayDataPackItem = {
+            groupLabel,
+            groupValue,
+            itemLabel,
+            itemValue,
+          }
+
+          const overlayChunks = []
+          for (const configChunk of itemChunks) {
+            const chunkLabel = configChunk.label || ''
+            const chunkValue = configChunk.value || ''
+            const chunkUrl = configChunk.url || ''
+            const chunkBounds = configChunk.bounds
+
+            // 叠层渲染数据
+            const overlayDataPackChunk = {
+              groupLabel,
+              groupValue,
+              itemLabel,
+              itemValue,
+              chunkLabel,
+              chunkValue,
+            }
+
+            // 判断边界是否有效
+            const overlayBounds = chunkBounds || itemBounds || groupBounds
+            if (
+              !overlayBounds
+              || !_.isArray(overlayBounds)
+              || overlayBounds.length !== 2
+            ) {
+              continue
+            }
+
+            // 判断地址是否存在
+            let overlayUrl = chunkUrl || itemUrl || groupUrl
+            if (!overlayUrl) {
+              // 构造地图地址
+              const overlayUrlTemplate
+                = itemUrlTemplate || groupUrlTemplate || globalUrlTemplate || ''
+              const overlayUrlRender = _.template(
+                overlayUrlTemplate,
+                lodashTemplateOptions,
+              )
+              overlayUrl = overlayUrlRender(overlayDataPackChunk)
+            }
+
+            if (!overlayUrl) {
+              continue
+            }
+
+            overlayChunks.push({
+              label: chunkLabel,
+              value: chunkValue,
+              role: overlayRole,
+              url: overlayUrl,
+              bounds: overlayBounds,
+            })
+          }
+
+          // 判断是否有叠图配置
+          if (!_.isArray(overlayChunks) || overlayChunks.length <= 0) {
+            continue
+          }
+
+          // 自动生成 ID
+          const overlayIdRender = _.template(
+            globalIdTemplate,
+            lodashTemplateOptions,
+          )
+          const overlayId = overlayIdRender(overlayDataPackItem)
+
+          overlayChildren.push({
+            id: overlayId,
+            label: itemLabel,
+            value: itemValue,
+            role: overlayRole,
+            chunks: overlayChunks,
+          })
+        }
+
+        overlayList.push({
+          label: groupLabel,
+          value: groupValue,
+          role: overlayRole,
+          multiple: overlayMultiple,
+          children: overlayChildren,
+        })
+      }
+
+      // 如果为空则不加入数据
+      if (!_.isEmpty(overlayList)) {
+        overlayConfigList.push({
+          area: configAreaData,
+          overlays: overlayList,
+        })
+      }
+    }
+
+    return overlayConfigList
+  })
+
+  /** Quasar only */
+  const overlaySelectionConfig = computed(() =>
+    _.chain(overlayBaseConfig.value)
+      .map((section) => {
+        const sectionNew = _.cloneDeep(section)
+        const sectionOverlays = _.chain(sectionNew.overlays)
+          .map((group) => {
+            const children = _.chain(group.children || [])
+              .map((item) => {
+                item.value = item.id || ''
+                return item
+              })
+              .value()
+
+            group.children = children
+            return group
+          })
+          .value()
+
+        sectionNew.overlays = sectionOverlays
+        return sectionNew
+      })
+      .value(),
+  )
+
+  const overlayCardVisible = ref(false)
+
+  const overlayAreaTab = ref('')
+
+  const overlaySelections = ref({})
+
+  const overlaySelectionIds = computed(() =>
+    _.chain(overlaySelections.value)
+      .values()
+      .flattenDeep()
+      .filter(v => v)
+      .uniq()
+      .value(),
+  )
+
+  const overlaySelectionCounts = computed(() =>
+    _.chain(overlaySelections.value)
+      .mapValues(
+        v =>
+          _.chain(v)
+            .flattenDeep()
+            .filter(v => v)
+            .uniq()
+            .value()
+            .length,
+      )
+      .value(),
+  )
+
+  const overlaySelectedItemCount = computed(() => {
+    let itemCount = 0
+    for (const overlayItemId of overlaySelectionIds.value) {
+      const overlayItem = overlayConfigMap.value[overlayItemId]
+      if (overlayItem) {
+        const overlayRole = overlayItem.role || ''
+        if (!['tile'].includes(overlayRole)) {
+          itemCount += 1
+        }
+      }
+    }
+
+    return itemCount
+  })
+
+  const overlayConfigMap = computed(() => {
+    const configMap = {}
+    for (const configSection of overlayBaseConfig.value) {
+      const configOverlays = configSection?.overlays || []
+      for (const configGroup of configOverlays) {
+        const configGroupChildren = configGroup.children || []
+        for (const configItem of configGroupChildren) {
+          const configItemId = configItem.id || ''
+          if (configItemId) {
+            configMap[configItemId] = configItem
+          }
+        }
+      }
+    }
+
+    return configMap
+  })
+
+  const overlayInitState = computed(() => {
+    const overlayInitDataMap = {}
+
+    for (const configSection of overlayBaseConfig.value) {
+      const configAreaCode = configSection?.area?.code || ''
+      const configOverlays = configSection?.overlays || []
+
+      const overlayInitData = []
+
+      for (const configGroup of configOverlays) {
+        let overlayInitValue = null
+
+        if (configGroup.multiple) {
+          overlayInitValue = []
+        }
+        else {
+          const configChildren = configGroup.children || []
+          const configChildrenFirst = configChildren[0]
+
+          if (configChildrenFirst && _.isPlainObject(configChildrenFirst)) {
+            overlayInitValue = configChildrenFirst.id || ''
+          }
+        }
+
+        overlayInitData.push(overlayInitValue)
+      }
+
+      overlayInitDataMap[configAreaCode] = overlayInitData
+    }
+
+    return overlayInitDataMap
+  })
+
+  const overlayLayerHandle = ref(layergroup_register())
+  const tileLayerHandle = ref(layergroup_register())
+  const maskLayerHandle = ref(layergroup_register())
+
+  function overlayInit() {
+    overlayAreaTab.value = area.value?.code || ''
+    overlaySelections.value = _.cloneDeep(overlayInitState.value)
+  }
+
+  function overlayInitGroup(areaCode = '', groupIndex = -1) {
+    if (
+      overlaySelections.value[areaCode]
+      && overlaySelections.value[areaCode][groupIndex]
+    ) {
+      overlaySelections.value[areaCode][groupIndex] = _.cloneDeep(
+        (overlayInitState.value[areaCode] || {})[groupIndex],
+      )
+    }
+  }
+
+  function overlayRefresh() {
+    tileLayerHandle.value?.clearLayers()
+    overlayLayerHandle.value?.clearLayers()
+    maskLayerHandle.value?.clearLayers()
+
+    const matchedChunks = new Set()
+    const imageChunks = {
+      overlay: [],
+      tile: [],
+    }
+
+    // 添加新层
+    for (const overlaySelectionId of overlaySelectionIds.value) {
+      const overlayLayerConfig = overlayConfigMap.value[overlaySelectionId]
+      if (overlayLayerConfig) {
+        const overlayLayerId = overlayLayerConfig.id || ''
+        const overlayLayerChunks = overlayLayerConfig.chunks || []
+        if (
+          _.isArray(overlayLayerChunks)
+          && overlayLayerId
+          && !matchedChunks.has(overlayLayerId)
+        ) {
+          matchedChunks.add(overlayLayerId)
+
+          for (const overlayLayerChunk of overlayLayerChunks) {
+            const overlayLayerUrl = overlayLayerChunk.url || ''
+            const overlayLayerBounds = overlayLayerChunk.bounds
+            const overlayLayerRole = overlayLayerChunk.role || ''
+
+            if (overlayLayerUrl && overlayLayerBounds) {
+              if (overlayLayerRole === 'tile') {
+                const imageData = add_map_overlay(
+                  overlayLayerUrl,
+                  overlayLayerBounds,
+                  { zIndex: 100 },
+                )
+                imageChunks.tile.push(imageData)
+              }
+              else {
+                const imageData = add_map_overlay(
+                  overlayLayerUrl,
+                  overlayLayerBounds,
+                  { zIndex: 300 },
+                )
+                imageChunks.overlay.push(imageData)
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // 添加叠层
+    for (const tile of imageChunks.tile) {
+      tileLayerHandle.value?.addLayer(tile)
+    }
+
+    const maskLayer = add_map_polygon(
+      [
+        [
+          [mapBounds.value[0][0], mapBounds.value[0][1]],
+          [mapBounds.value[1][0], mapBounds.value[0][1]],
+          [mapBounds.value[1][0], mapBounds.value[1][1]],
+          [mapBounds.value[0][1], mapBounds.value[1][1]],
+        ],
+      ],
+      {
+        fillColor: '#000',
+        stoke: false,
+        fillOpacity: 1 - overlayMaskOpacity.value,
+        color: '#000',
+        weight: 1,
+        zIndex: 200,
+      },
+    )
+    maskLayerHandle.value?.addLayer(maskLayer)
+
+    for (const overlay of imageChunks.overlay) {
+      overlayLayerHandle.value?.addLayer(overlay)
+    }
+
+    map.value?.addLayer(tileLayerHandle.value)
+    map.value?.addLayer(maskLayerHandle.value)
+    map.value?.addLayer(overlayLayerHandle.value)
+  }
+
+  watch(() => overlayBaseConfig.value, overlayInit)
+
+  watch(() => overlaySelectionIds.value, overlayRefresh)
+
+  return {
+    overlayVisible,
+    overlayIcon,
+    overlayIconColor,
+    overlaySelectionConfig,
+    overlayCardVisible,
+    overlayAreaTab,
+    overlaySelections,
+    overlaySelectionCounts,
+    overlayInitGroup,
+  }
+}
