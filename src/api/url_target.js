@@ -1,9 +1,10 @@
 /**
- * URL 参数定位
+ * URL 点位操作
  *
  * 进入方式：
  *   ?id=123            按点位 ID 定位，加载对应物品图层并打开弹窗
  *   ?x=...&y=...&z=...  按坐标定位（z 为缩放级别，可省略）
+ *   ?mark=123,456      批量标记点位为已完成，可与定位参数一起使用
  *
  * 与页面解耦：页面通过 hooks 注入自身依赖（弹窗 DOM、弹窗打开回调、loading 状态）。
  */
@@ -18,6 +19,17 @@ import { layergroup_register, layer_mark } from "src/api/layer";
 // 等待底图就绪的重试策略
 const MAX_MAP_RETRY = 50;
 const MAP_RETRY_INTERVAL = 100;
+
+function parse_mark_ids(mark) {
+  const values = Array.isArray(mark) ? mark : [mark];
+  const ids = values
+    .flatMap((value) => (value ?? "").split(","))
+    .map((value) => value.trim())
+    .filter((value) => /^\d+$/.test(value))
+    .map(Number)
+    .filter((id) => Number.isSafeInteger(id) && id > 0);
+  return [...new Set(ids)];
+}
 
 /**
  * 解析 URL query，返回定位目标。id 优先于 x/y/z。
@@ -46,11 +58,13 @@ export function parse_url_target(query) {
  * @param {Function} hooks.onPopupOpen    弹窗打开时回调，签名 (e, layergroup)
  * @param {Function} hooks.setLoading     设置页面 loading 状态，签名 (boolean)
  * @param {Function} hooks.getItemIcon    按 item 信息取图标 URL，签名 (item) => string
+ * @param {Function} hooks.markCompleted  保存已完成点位，签名 (ids)
  */
 export function createUrlTargetController(hooks = {}) {
   let pendingQuery = null;
   let applied = false;
   let retry = 0;
+  let lastMark = "";
 
   const setLoading = (value) => {
     if (typeof hooks.setLoading === "function") hooks.setLoading(value);
@@ -204,7 +218,7 @@ export function createUrlTargetController(hooks = {}) {
    * 合并路由 query 与 URL hash 中的参数。
    * Toy 构建用 hash 路由，正确格式是 #/?id=10；但 dev/网页版用 history 路由，
    * 此时 `?id=10` 必须放在 `#` 之前。为了让同一个链接在两种模式下都能用，
-   * 当路由 query 为空时，从 location.hash 的 `?` 之后兜底解析（hash 已进入的值优先）。
+   * 路由 query 中没有的参数从 location.hash 的 `?` 之后兜底解析。
    */
   function resolveQuery(query) {
     const resolved = query && typeof query === "object" ? { ...query } : {};
@@ -213,13 +227,15 @@ export function createUrlTargetController(hooks = {}) {
       const qIndex = hash.indexOf("?");
       if (qIndex >= 0) {
         const params = new URLSearchParams(hash.slice(qIndex + 1));
-        for (const [key, value] of params) {
+        for (const key of new Set(params.keys())) {
           if (
             resolved[key] === undefined ||
             resolved[key] === null ||
             resolved[key] === ""
           ) {
-            resolved[key] = value;
+            const values = params.getAll(key);
+            resolved[key] =
+              key === "mark" ? values : (values.find(Boolean) ?? "");
           }
         }
       }
@@ -229,13 +245,26 @@ export function createUrlTargetController(hooks = {}) {
     return resolved;
   }
 
+  function applyMarks(query) {
+    const ids = parse_mark_ids(query.mark);
+    const mark = ids.join(",");
+    if (mark === lastMark) return;
+    lastMark = mark;
+    if (ids.length > 0) hooks.markCompleted?.(ids);
+  }
+
   /**
-   * 应用定位。首次调用传入 query；底图就绪前的重试无需重复传参。
-   * 内部保证只真正执行一次。
+   * 首次调用传入 query 并保存完成标记；底图就绪后再执行定位。
    */
   function apply(query) {
-    if (query !== undefined) pendingQuery = resolveQuery(query);
+    if (query !== undefined) {
+      pendingQuery = resolveQuery(query);
+      applyMarks(pendingQuery);
+    }
     if (applied || !pendingQuery) return;
+
+    const target = parse_url_target(pendingQuery);
+    if (!target) return;
 
     // 底图尚未就绪，稍后重试
     if (!map.value) {
@@ -246,8 +275,6 @@ export function createUrlTargetController(hooks = {}) {
       return;
     }
 
-    const target = parse_url_target(pendingQuery);
-    if (!target) return;
     applied = true;
 
     if (target.type === "id") {
@@ -257,5 +284,8 @@ export function createUrlTargetController(hooks = {}) {
     }
   }
 
-  return { apply };
+  return {
+    apply,
+    applyMarkQuery: (query) => applyMarks(resolveQuery(query)),
+  };
 }
