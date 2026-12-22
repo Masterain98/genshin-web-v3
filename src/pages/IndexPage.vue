@@ -247,7 +247,10 @@ export default {
         ids.forEach((id) => marked.add(id));
         added = marked.size - previousSize;
         const completed = JSON.stringify([...marked]);
-        if (completed === saved) return;
+        if (completed === saved) {
+          if (this.markCountStale) this.mark_count();
+          return;
+        }
         localStorage.setItem("marked_layers", completed);
       } catch {
         create_notify("无法保存点位完成记录", "negative");
@@ -279,20 +282,35 @@ export default {
     //点位的计数功能
     async mark_count() {
       const saved = localStorage.getItem("marked_layers");
-      const ids = JSON.parse(saved ?? "[]");
-      const request = ids?.length
-        ? query_itemlayer_byid({ markerIdList: ids }).then(
-            (res) => res?.data?.data,
-          )
-        : Promise.resolve([]);
-      this.markCountRequest = request;
+      if (this.markCountRequest?.saved === saved) return;
 
-      const markers = await request.catch(() => null);
-      if (request !== this.markCountRequest || !Array.isArray(markers)) return;
+      const ids = JSON.parse(saved ?? "[]");
+      const request = { saved };
+      this.markCountRequest = request;
+      this.markCountStale = true;
+
+      const loadMarkers = () =>
+        ids?.length
+          ? query_itemlayer_byid({ markerIdList: ids })
+              .then((res) => res?.data?.data)
+              .catch(() => null)
+          : Promise.resolve([]);
+      let markers = await loadMarkers();
+      if (!Array.isArray(markers) && request === this.markCountRequest) {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        if (request !== this.markCountRequest) return;
+        if (saved === localStorage.getItem("marked_layers")) {
+          markers = await loadMarkers();
+        }
+      }
+
+      if (request !== this.markCountRequest) return;
+      this.markCountRequest = null;
       if (saved !== localStorage.getItem("marked_layers")) {
         // 用户可以在计数请求返回前手动更改点位。
         return this.mark_count();
       }
+      if (!Array.isArray(markers)) return;
 
       const counts = new Map();
       for (const marker of markers) {
@@ -304,6 +322,7 @@ export default {
       }
       this.mainStore.layer_count = counts;
       localStorage.setItem("marked_count", JSON.stringify([...counts]));
+      this.markCountStale = false;
     },
     //弹窗的标记功能
     popup_callback(data) {
@@ -575,7 +594,7 @@ export default {
   },
   watch: {
     "$route.fullPath": function () {
-      this.urlTarget?.applyMarkQuery(this.$route.query);
+      this.urlTarget?.apply(this.$route.query);
     },
     "mainStore.selected_area": function (val) {
       sessionStorage.setItem("area", val);
@@ -608,7 +627,7 @@ export default {
             this.underground_opacity_switch();
           }
         }
-        //底图就绪后处理 URL 定位参数（内部保证只执行一次）
+        // 底图就绪后处理待定位点位。
         this.urlTarget?.apply();
       });
     },

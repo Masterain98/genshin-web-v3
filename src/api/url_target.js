@@ -16,7 +16,6 @@ import {
 } from "src/service/base_request";
 import { layergroup_register, layer_mark } from "src/api/layer";
 
-// 等待底图就绪的重试策略
 const MAX_MAP_RETRY = 50;
 const MAP_RETRY_INTERVAL = 100;
 
@@ -61,13 +60,13 @@ export function parse_url_target(query) {
  * @param {Function} hooks.markCompleted  保存已完成点位，签名 (ids)
  */
 export function createUrlTargetController(hooks = {}) {
-  let pendingQuery = null;
-  let applied = false;
-  let retry = 0;
-  let lastMark = "";
+  let currentTarget = null;
+  let pendingFocus = false;
+  let loading = false;
 
   const setLoading = (value) => {
-    if (typeof hooks.setLoading === "function") hooks.setLoading(value);
+    loading = value;
+    hooks.setLoading?.(value);
   };
 
   // 按坐标定位
@@ -80,138 +79,127 @@ export function createUrlTargetController(hooks = {}) {
     map.value?.flyTo([lat, lng], zoom);
   }
 
-  // 按点位 ID 定位：先查询点位信息
-  function focusById(id) {
-    const markerId = Number(id);
+  async function focusById(target) {
+    const markerId = Number(target.value);
     if (!Number.isFinite(markerId)) return;
+    const isCurrent = () => target === currentTarget;
+    map.value.closePopup();
     setLoading(true);
-    query_itemlayer_byid({ markerIdList: [markerId] })
-      .then((res) => {
-        const marker = res?.data?.data?.[0];
-        if (!marker) {
-          setLoading(false);
-          return;
-        }
-        loadMarkerAndFocus(marker, markerId);
-      })
-      .catch(() => setLoading(false));
+    let scheduled = false;
+    try {
+      const response = await query_itemlayer_byid({ markerIdList: [markerId] });
+      const marker = response?.data?.data?.[0];
+      if (!isCurrent() || !marker) return;
+
+      const group = await loadMarkerGroup(marker, isCurrent);
+      if (!isCurrent() || !group || !map.value) return;
+      const layer = group
+        .getLayers()
+        .find((layer) => Number(layer.options.data.id) === markerId);
+      if (!layer) return;
+
+      if (!map.value.hasLayer(group)) map.value.addLayer(group);
+      revealMarker(layer, map.value, isCurrent);
+      scheduled = true;
+    } catch {
+      // 请求失败时由请求层显示提示。
+    } finally {
+      if (isCurrent()) {
+        if (!scheduled) currentTarget = null;
+        setLoading(false);
+      }
+    }
   }
 
-  // 加载点位所属物品图层，定位到目标点位并打开弹窗
-  function loadMarkerAndFocus(marker, focusId) {
+  // 加载或复用点位所属物品图层。
+  async function loadMarkerGroup(marker, isCurrent) {
     const itemInfo = (marker.itemList || [])[0] || {};
     const itemId = itemInfo.itemId;
+    if (itemId == null) return;
+    const cached = mapLayerMap.value.get(itemId);
+    if (cached) return cached;
+
+    const response = await query_itemlayer_infolist({
+      typeIdList: [],
+      areaIdList: [],
+      itemIdList: [itemId],
+      getBeta: 0,
+    });
+    const data = response?.data?.data;
+    if (!isCurrent() || !Array.isArray(data) || data.length === 0) return;
+    const loaded = mapLayerMap.value.get(itemId);
+    if (loaded) return loaded;
+
     // iconId 是图标记录 id，不是图片编号，必须和正常点选链路一样经
     // icon_list 映射成真实 url，否则会取到别的物品图标。
     const iconUrl =
       hooks.getItemIcon?.(itemInfo) ??
       "https://assets.yuanshen.site/icons/-1.png";
 
-    query_itemlayer_infolist({
-      typeIdList: [],
-      areaIdList: [],
-      itemIdList: [itemId],
-      getBeta: 0,
-    })
-      .then((res) => {
-        const data = res?.data?.data || [];
-        const layergroup = layergroup_register(true, data, iconUrl);
+    const group = layergroup_register(true, data, iconUrl);
+    const marked = new Set(
+      JSON.parse(localStorage.getItem("marked_layers") || "[]"),
+    );
+    group.eachLayer((layer) => {
+      layer.bindPopup(hooks.getPopupDom?.(), { offset: L.point(0, -35) });
+      layer.on({ popupopen: (e) => hooks.onPopupOpen?.(e, group) });
+      if (marked.has(layer.options.data.id)) layer_mark(layer);
+    });
+    mapLayerMap.value.set(itemId, group);
+    return group;
+  }
 
-        layergroup.eachLayer((layer) => {
-          layer.bindPopup(hooks.getPopupDom?.(), { offset: L.point(0, -35) });
-          layer.on({
-            popupopen: (e) => {
-              if (typeof hooks.onPopupOpen === "function") {
-                hooks.onPopupOpen(e, layergroup);
-              }
-            },
-          });
-          const arr = JSON.parse(localStorage.getItem("marked_layers") || "[]");
-          if (arr.includes(layer.options.data.id)) {
-            layer_mark(layer);
-          }
-        });
+  function revealMarker(layer, mapInstance, isCurrent) {
+    const pos = String(layer.options.data.position || "")
+      .split(",")
+      .map(Number);
+    const canReveal = () =>
+      isCurrent() && map.value === mapInstance && !layer._popup?.isOpen();
 
-        map.value?.addLayer(layergroup);
-        if (itemId != null) {
-          mapLayerMap.value?.set(itemId, layergroup);
+    const reveal = () => {
+      if (!canReveal()) return;
+      // 点位隐藏在聚合簇里时，先展开最外层可见的父簇，再打开详情。
+      if (!layer._icon) {
+        let cluster = layer.__parent;
+        while (cluster && !cluster._icon && cluster.__parent) {
+          cluster = cluster.__parent;
         }
-        setLoading(false);
-
-        let target = null;
-        layergroup.eachLayer((layer) => {
-          if (String(layer.options.data.id) === String(focusId)) {
-            target = layer;
-          }
-        });
-        if (target) {
-          const pos = String(target.options.data.position || "")
-            .split(",")
-            .map(Number);
-
-          // 聚合状态下 marker 未真正挂到地图上，openPopup 不触发 popupopen，
-          // 详情面板就一直隐藏。这里不依赖 zoomToShowLayer 的回调——在本项目
-          // 改造过的 markercluster 上它不会触发——而是直接展开最外层可见的
-          // 父聚合簇（spiderfy）后再 openPopup，真机验证过这样能稳定弹窗。
-          const reveal = () => {
-            if (!map.value || target._popup?.isOpen()) return;
-            // 仅在目标点位确实被聚合隐藏（没有独立图标）时才展开聚合簇。
-            // 地图在 zoom 1 已禁用聚合，此时目标本就独立显示，再 spiderfy 反而
-            // 会把它藏起来。
-            if (!target._icon) {
-              let cluster = target.__parent;
-              while (cluster && !cluster._icon && cluster.__parent) {
-                cluster = cluster.__parent;
-              }
-              if (cluster && typeof cluster.spiderfy === "function") {
-                cluster.spiderfy();
-                // 本项目的 markercluster 副本把 clusterShow 置为空实现，
-                // spiderfy 时 clusterHide 设置的 opacity 0 不会被恢复，
-                // 子点位会不可见，这里手动恢复。
-                const children =
-                  typeof cluster.getAllChildMarkers === "function"
-                    ? cluster.getAllChildMarkers()
-                    : [];
-                children.forEach((m) => {
-                  if (typeof m.setOpacity === "function") m.setOpacity(1);
-                });
-              }
-            }
-            target.openPopup();
-          };
-          if (pos.length === 2 && pos.every(Number.isFinite)) {
-            const targetZoom = Math.max(map.value.getZoom(), 1);
-            map.value?.flyTo(pos, targetZoom);
-            // flyTo 动画时长随距离变化（实际可达 2s），固定延时会在动画途中
-            // 提前展开聚合，动画结束后 markercluster 重新聚合又把目标收回簇中，
-            // 弹窗随之关闭、点位消失。这里轮询等待地图真正静止后再展开。
-            let tries = 0;
-            let settledTicks = 0;
-            const waitSettle = () => {
-              if (!map.value || target._popup?.isOpen()) return;
-              const center = map.value.getCenter();
-              const zoom = map.value.getZoom();
-              const settled =
-                Math.abs(center.lat - pos[0]) < 2 &&
-                Math.abs(center.lng - pos[1]) < 2 &&
-                Math.abs(zoom - targetZoom) < 0.05;
-              // 地图静止后 markercluster 仍会在动画结束时重新聚合一次，
-              // 需再多等一小段稳定时间，否则刚展开的簇会被重置、弹窗被关。
-              settledTicks = settled ? settledTicks + 1 : 0;
-              if (settledTicks >= 6 || tries >= 80) {
-                reveal();
-                return;
-              }
-              tries += 1;
-              setTimeout(waitSettle, 100);
-            };
-            setTimeout(waitSettle, 100);
-          } else {
-            reveal();
-          }
+        if (typeof cluster?.spiderfy === "function") {
+          cluster.spiderfy();
+          // 本项目的 clusterShow 不会恢复点位透明度。
+          const children = cluster.getAllChildMarkers?.() ?? [];
+          children.forEach((marker) => marker.setOpacity?.(1));
         }
-      })
-      .catch(() => setLoading(false));
+      }
+      layer.openPopup();
+    };
+
+    if (pos.length !== 2 || !pos.every(Number.isFinite)) {
+      reveal();
+      return;
+    }
+    const targetZoom = Math.max(mapInstance.getZoom(), 1);
+    mapInstance.flyTo(pos, targetZoom);
+    // 等飞行动画和重新聚合结束后再打开详情。
+    let tries = 0;
+    let settledTicks = 0;
+    const waitSettle = () => {
+      if (!canReveal()) return;
+      const center = mapInstance.getCenter();
+      const zoom = mapInstance.getZoom();
+      const settled =
+        Math.abs(center.lat - pos[0]) < 2 &&
+        Math.abs(center.lng - pos[1]) < 2 &&
+        Math.abs(zoom - targetZoom) < 0.05;
+      settledTicks = settled ? settledTicks + 1 : 0;
+      if (settledTicks >= 6 || tries >= 80) {
+        reveal();
+        return;
+      }
+      tries += 1;
+      setTimeout(waitSettle, 100);
+    };
+    setTimeout(waitSettle, 100);
   }
 
   /**
@@ -245,47 +233,41 @@ export function createUrlTargetController(hooks = {}) {
     return resolved;
   }
 
-  function applyMarks(query) {
-    const ids = parse_mark_ids(query.mark);
-    const mark = ids.join(",");
-    if (mark === lastMark) return;
-    lastMark = mark;
-    if (ids.length > 0) hooks.markCompleted?.(ids);
-  }
-
   /**
-   * 首次调用传入 query 并保存完成标记；底图就绪后再执行定位。
+   * 导航时传入 query，底图就绪时继续处理待定位点位。
    */
   function apply(query) {
-    if (query !== undefined) {
-      pendingQuery = resolveQuery(query);
-      applyMarks(pendingQuery);
+    if (query === undefined) {
+      if (map.value) focusWhenReady(currentTarget);
+      return;
     }
-    if (applied || !pendingQuery) return;
+    const resolved = resolveQuery(query);
+    const ids = parse_mark_ids(resolved.mark);
+    if (ids.length > 0) hooks.markCompleted?.(ids);
 
-    const target = parse_url_target(pendingQuery);
-    if (!target) return;
+    const target = parse_url_target(resolved);
+    if (JSON.stringify(target) === JSON.stringify(currentTarget)) return;
+    currentTarget = target;
+    pendingFocus = target !== null;
+    if (loading) setLoading(false);
+    focusWhenReady(target);
+  }
 
-    // 底图尚未就绪，稍后重试
+  function focusWhenReady(target, retry = 0) {
+    if (!pendingFocus || target !== currentTarget) return;
     if (!map.value) {
-      retry += 1;
       if (retry < MAX_MAP_RETRY) {
-        setTimeout(() => apply(), MAP_RETRY_INTERVAL);
+        setTimeout(() => focusWhenReady(target, retry + 1), MAP_RETRY_INTERVAL);
       }
       return;
     }
-
-    applied = true;
-
+    pendingFocus = false;
     if (target.type === "id") {
-      focusById(target.value);
+      focusById(target);
     } else {
       focusByPosition(target.x, target.y, target.z);
     }
   }
 
-  return {
-    apply,
-    applyMarkQuery: (query) => applyMarks(resolveQuery(query)),
-  };
+  return { apply };
 }
